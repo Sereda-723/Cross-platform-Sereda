@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using ArmWrestlingSereda.Data;
 using ArmWrestlingSereda.Models;
 
@@ -52,6 +53,7 @@ namespace ArmWrestlingSereda.Controllers
         // POST: Armwrestlers/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,Name,Country,Age,Weight,Wins,PreferredArm")] Armwrestler armwrestler)
@@ -84,6 +86,7 @@ namespace ArmWrestlingSereda.Controllers
         // POST: Armwrestlers/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Country,Age,Weight,Wins,PreferredArm")] Armwrestler armwrestler)
@@ -135,11 +138,16 @@ namespace ArmWrestlingSereda.Controllers
         }
 
         // POST: Armwrestlers/Delete/5
+        [Authorize(Roles = "Admin")]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var armwrestler = await _context.Armwrestler.FindAsync(id);
+            if (await _context.Participations.AnyAsync(p => p.ArmwrestlerId == id))
+            {
+                return Conflict("Сначала удалите участия спортсмена.");
+            }
             if (armwrestler != null)
             {
                 _context.Armwrestler.Remove(armwrestler);

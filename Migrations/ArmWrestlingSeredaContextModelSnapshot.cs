@@ -51,6 +51,51 @@ namespace ArmWrestlingSereda.Migrations
 
                     b.ToTable("Armwrestler");
                 });
+
+            modelBuilder.Entity("ArmWrestlingSereda.Models.Tournament", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("City").IsRequired().HasMaxLength(120).HasColumnType("nvarchar(120)");
+                    b.Property<string>("Name").IsRequired().HasMaxLength(120).HasColumnType("nvarchar(120)");
+                    b.Property<DateTime>("StartsAtUtc").HasColumnType("datetime2");
+                    b.HasKey("Id");
+                    b.ToTable("Tournaments");
+                });
+
+            modelBuilder.Entity("ArmWrestlingSereda.Models.Participation", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<int>("ArmwrestlerId").HasColumnType("int");
+                    b.Property<int?>("Place").HasColumnType("int");
+                    b.Property<int>("TournamentId").HasColumnType("int");
+                    b.HasKey("Id");
+                    b.HasIndex("ArmwrestlerId", "TournamentId").IsUnique();
+                    b.HasIndex("TournamentId");
+                    b.ToTable("Participations");
+                });
+
+            modelBuilder.Entity("ArmWrestlingSereda.Models.Participation", b =>
+                {
+                    b.HasOne("ArmWrestlingSereda.Models.Armwrestler", "Armwrestler")
+                        .WithMany()
+                        .HasForeignKey("ArmwrestlerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                    b.HasOne("ArmWrestlingSereda.Models.Tournament", "Tournament")
+                        .WithMany("Participations")
+                        .HasForeignKey("TournamentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                    b.Navigation("Armwrestler");
+                    b.Navigation("Tournament");
+                });
+
+            modelBuilder.Entity("ArmWrestlingSereda.Models.Tournament", b =>
+                {
+                    b.Navigation("Participations");
+                });
 #pragma warning restore 612, 618
         }
     }
