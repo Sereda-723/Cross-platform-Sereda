@@ -1,0 +1,49 @@
+name: Verify and release Lab2
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Start SQL Server LocalDB
+        run: sqllocaldb start MSSQLLocalDB
+      - name: Publish
+        run: dotnet publish FuelQualitySereda.csproj -c Release -p:UseAppHost=false -o artifacts/publish
+      - name: Verify published API and Postman
+        run: python scripts/verify_release.py
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item artifacts/package -ItemType Directory -Force
+          Copy-Item artifacts/publish artifacts/package/app -Recurse
+          Copy-Item postman artifacts/package/postman -Recurse
+          Copy-Item README.md artifacts/package/README.md
+          Compress-Archive artifacts/package/* artifacts/FuelQualitySereda-Lab2.zip
+      - name: Preserve Lab1 and publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          git rev-parse --verify refs/tags/lab1-mvc 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            git tag lab1-mvc 2be6457081ccb48af3a59e8ff59b3bc9a919d7ed
+            git push origin lab1-mvc
+          }
+          $tag = 'lab2-' + '${{ github.sha }}'.Substring(0, 7)
+          gh release create $tag artifacts/FuelQualitySereda-Lab2.zip --target '${{ github.sha }}' --title 'ЛР2: Web API оценки качества топлива' --notes 'Три модели, CRUD, четыре LINQ-отчёта, JWT и Postman. Сборка проверена с SQL Server LocalDB и после перезапуска.'

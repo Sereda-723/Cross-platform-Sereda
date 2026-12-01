@@ -1,0 +1,1299 @@
+{
+  "info": {
+    "name": "FuelQualitySereda Lab2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5139"
+    },
+    {
+      "key": "invalidToken",
+      "value": "invalid"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const expected = Number(pm.info.requestName.match(/^\\[(\\d+)\\]/)[1]);",
+          "pm.test(\"HTTP \" + expected, () => pm.response.to.have.status(expected));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "[200] Guest token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/token",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"userToken\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[200] Admin token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/token/secret",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"adminToken\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[200] Public fuel list",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/fuel-grades",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "[200] Public station list",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/gas-stations",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "[200] Public checks list",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/quality-checks",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "[401] Reports require token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/station-summary",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "[401] Reports require token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/failed-checks",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "[401] Reports require token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/stations/1/checks",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "[401] Reports require token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/fuel-grades/1/checks",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "[401] Invalid token rejected",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/station-summary",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{invalidToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[403] Guest cannot create",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/fuel-grades",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \" АИ-95 тест \", \"fuelType\": \"Бензин\", \"description\": \"Тест коллекции\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[401] Anonymous cannot create",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/fuel-grades",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \" АИ-95 тест \", \"fuelType\": \"Бензин\", \"description\": \"Тест коллекции\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[400] Invalid fuel type",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/fuel-grades",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \" АИ-95 тест \", \"fuelType\": \"Газ\", \"description\": \"Тест коллекции\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[400] Whitespace name",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/fuel-grades",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \" \", \"fuelType\": \"Бензин\", \"description\": \"Тест коллекции\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[201] Create fuel",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/fuel-grades",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \" АИ-95 тест \", \"fuelType\": \"Бензин\", \"description\": \"Тест коллекции\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"fuelId\", pm.response.json().id);",
+              "pm.test(\"Name trimmed\", () => pm.expect(pm.response.json().name).to.eql(\"АИ-95 тест\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[200] Read fuel",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/fuel-grades/{{fuelId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[204] Update fuel",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/fuel-grades/{{fuelId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \" АИ-95 тест \", \"fuelType\": \"Бензин\", \"description\": \"Изменено\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[403] Guest cannot update",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/fuel-grades/{{fuelId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \" АИ-95 тест \", \"fuelType\": \"Бензин\", \"description\": \"Тест коллекции\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[201] Create station",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/gas-stations",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \" Тестовая АЗС \", \"city\": \"Москва\", \"address\": \"Тестовая улица, 1\", \"organization\": \"Тест\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"stationId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[200] Read station",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/gas-stations/{{stationId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[204] Update station",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/gas-stations/{{stationId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \" Тестовая АЗС \", \"city\": \"Москва\", \"address\": \"Тестовая улица, 2\", \"organization\": \"Тест\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[200] Station without checks in summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/station-summary",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const row = pm.response.json().find(s => s.id == pm.collectionVariables.get(\"stationId\"));",
+              "pm.test(\"Empty station counted\", () => pm.expect(row.total).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[201] Create pending check",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quality-checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fuelGradeId\": \"{{fuelId}}\", \"gasStationId\": \"{{stationId}}\", \"checkedAt\": \"2020-01-01T12:00:00+03:00\", \"result\": \"NotRecorded\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"pendingId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[201] Create passed check for same pair",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quality-checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fuelGradeId\": \"{{fuelId}}\", \"gasStationId\": \"{{stationId}}\", \"checkedAt\": \"2020-01-01T12:00:00+03:00\", \"result\": \"Passed\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"passedId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[201] Create failed check for same pair",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quality-checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fuelGradeId\": \"{{fuelId}}\", \"gasStationId\": \"{{stationId}}\", \"checkedAt\": \"2020-01-01T12:00:00+03:00\", \"result\": \"Failed\", \"comment\": \"Несоответствие в учебном примере\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"failedId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[200] Read check and UTC conversion",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/quality-checks/{{passedId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"UTC conversion\", () => pm.expect(pm.response.json().checkedAtUtc).to.eql(\"2020-01-01T09:00:00Z\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[400] Failed needs comment on create",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quality-checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fuelGradeId\": \"{{fuelId}}\", \"gasStationId\": \"{{stationId}}\", \"checkedAt\": \"2020-01-01T12:00:00+03:00\", \"result\": \"Failed\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[400] Failed needs comment on update",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/quality-checks/{{passedId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fuelGradeId\": \"{{fuelId}}\", \"gasStationId\": \"{{stationId}}\", \"checkedAt\": \"2020-01-01T12:00:00+03:00\", \"result\": \"Failed\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[200] Rejected update preserved record",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/quality-checks/{{passedId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Result unchanged\", () => pm.expect(pm.response.json().result).to.eql(\"Passed\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[204] Update check",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/quality-checks/{{pendingId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fuelGradeId\": \"{{fuelId}}\", \"gasStationId\": \"{{stationId}}\", \"checkedAt\": \"2020-01-01T12:00:00+03:00\", \"result\": \"NotRecorded\", \"comment\": \"Обновлён комментарий\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[400] Future date rejected",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quality-checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fuelGradeId\": \"{{fuelId}}\", \"gasStationId\": \"{{stationId}}\", \"checkedAt\": \"9999-01-01T00:00:00Z\", \"result\": \"NotRecorded\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[400] Missing date rejected",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quality-checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fuelGradeId\": \"{{fuelId}}\", \"gasStationId\": \"{{stationId}}\", \"result\": \"NotRecorded\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[400] Unknown enum rejected",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quality-checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fuelGradeId\": \"{{fuelId}}\", \"gasStationId\": \"{{stationId}}\", \"checkedAt\": \"2020-01-01T12:00:00+03:00\", \"result\": \"Unknown\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[400] Numeric enum rejected",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quality-checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fuelGradeId\": \"{{fuelId}}\", \"gasStationId\": \"{{stationId}}\", \"checkedAt\": \"2020-01-01T12:00:00+03:00\", \"result\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[400] Missing fuel reference",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quality-checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fuelGradeId\": 2147483647, \"gasStationId\": \"{{stationId}}\", \"checkedAt\": \"2020-01-01T12:00:00+03:00\", \"result\": \"NotRecorded\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[400] Missing station reference",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quality-checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fuelGradeId\": \"{{fuelId}}\", \"gasStationId\": 2147483647, \"checkedAt\": \"2020-01-01T12:00:00+03:00\", \"result\": \"NotRecorded\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "[200] Station report",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/stations/{{stationId}}/checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Three joined checks\", () => { const rows = pm.response.json(); pm.expect(rows.length).to.eql(3); pm.expect(rows[0].fuel).to.eql(\"АИ-95 тест\"); pm.expect(rows[0].station).to.eql(\"Тестовая АЗС\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[200] Fuel history",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/fuel-grades/{{fuelId}}/checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Fuel history\", () => pm.expect(pm.response.json().length).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[200] Failed report",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/failed-checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Failed check joined\", () => pm.expect(pm.response.json().some(c => c.id == pm.collectionVariables.get(\"failedId\") && c.result === \"Failed\")).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[200] Station summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/station-summary",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const row = pm.response.json().find(s => s.id == pm.collectionVariables.get(\"stationId\"));",
+              "pm.test(\"Counts by result\", () => { pm.expect(row.total).to.eql(3); pm.expect(row.passed).to.eql(1); pm.expect(row.failed).to.eql(1); pm.expect(row.notRecorded).to.eql(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "[404] Missing report parent",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/stations/2147483647/checks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[409] Cannot delete referenced fuel",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/fuel-grades/{{fuelId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[409] Cannot delete referenced station",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/gas-stations/{{stationId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[403] Guest cannot delete",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/quality-checks/{{passedId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[204] Delete test check",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/quality-checks/{{pendingId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[204] Delete test check",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/quality-checks/{{passedId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[204] Delete test check",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/quality-checks/{{failedId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[404] Deleted check returns 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/quality-checks/{{passedId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[204] Delete test station",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/gas-stations/{{stationId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[204] Delete test fuel",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/fuel-grades/{{fuelId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[404] Deleted fuel returns 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/fuel-grades/{{fuelId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

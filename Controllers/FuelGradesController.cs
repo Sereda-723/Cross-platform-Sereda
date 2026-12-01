@@ -1,157 +1,64 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
+using FuelQualitySereda.Contracts;
 using FuelQualitySereda.Data;
 using FuelQualitySereda.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
-namespace FuelQualitySereda.Controllers
+namespace FuelQualitySereda.Controllers;
+
+[ApiController]
+[Route("api/fuel-grades")]
+public class FuelGradesController(FuelQualitySeredaContext db) : ControllerBase
 {
-    public class FuelGradesController : Controller
+    [HttpGet]
+    public async Task<IActionResult> GetAll() =>
+        Ok(await db.FuelGrades.AsNoTracking().OrderBy(item => item.Id).ToListAsync());
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> Get(int id)
     {
-        private readonly FuelQualitySeredaContext _context;
+        var item = await db.FuelGrades.AsNoTracking().FirstOrDefaultAsync(item => item.Id == id);
+        return item is null ? NotFound() : Ok(item);
+    }
 
-        public FuelGradesController(FuelQualitySeredaContext context)
-        {
-            _context = context;
-        }
+    [HttpPost]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> Create(FuelGradeRequest request)
+    {
+        var item = new FuelGrade();
+        if (!item.UpdateDetails(request.Name, request.FuelType, request.Description))
+            return BadRequest(new { message = "Укажите название и допустимый вид топлива." });
 
-        // GET: FuelGrades
-        public async Task<IActionResult> Index()
-        {
-            return View(await _context.FuelGrades.ToListAsync());
-        }
+        db.FuelGrades.Add(item);
+        await db.SaveChangesAsync();
+        return CreatedAtAction(nameof(Get), new { id = item.Id }, item);
+    }
 
-        // GET: FuelGrades/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
+    [HttpPut("{id:int}")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> Update(int id, FuelGradeRequest request)
+    {
+        var item = await db.FuelGrades.FindAsync(id);
+        if (item is null) return NotFound();
+        if (!item.UpdateDetails(request.Name, request.FuelType, request.Description))
+            return BadRequest(new { message = "Укажите название и допустимый вид топлива." });
 
-            var fuelGrade = await _context.FuelGrades
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (fuelGrade == null)
-            {
-                return NotFound();
-            }
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
 
-            return View(fuelGrade);
-        }
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var item = await db.FuelGrades.FindAsync(id);
+        if (item is null) return NotFound();
+        if (await db.QualityChecks.AnyAsync(check => check.FuelGradeId == id))
+            return Conflict(new { message = "Сначала удалите связанные проверки качества." });
 
-        // GET: FuelGrades/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: FuelGrades/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,FuelType,Description")] FuelGrade fuelGrade)
-        {
-            if (ModelState.IsValid)
-            {
-                _context.Add(fuelGrade);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            return View(fuelGrade);
-        }
-
-        // GET: FuelGrades/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var fuelGrade = await _context.FuelGrades.FindAsync(id);
-            if (fuelGrade == null)
-            {
-                return NotFound();
-            }
-            return View(fuelGrade);
-        }
-
-        // POST: FuelGrades/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,FuelType,Description")] FuelGrade fuelGrade)
-        {
-            if (id != fuelGrade.Id)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(fuelGrade);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!FuelGradeExists(fuelGrade.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(fuelGrade);
-        }
-
-        // GET: FuelGrades/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var fuelGrade = await _context.FuelGrades
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (fuelGrade == null)
-            {
-                return NotFound();
-            }
-
-            return View(fuelGrade);
-        }
-
-        // POST: FuelGrades/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var fuelGrade = await _context.FuelGrades.FindAsync(id);
-            if (fuelGrade != null)
-            {
-                _context.FuelGrades.Remove(fuelGrade);
-            }
-
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-
-        private bool FuelGradeExists(int id)
-        {
-            return _context.FuelGrades.Any(e => e.Id == id);
-        }
+        db.FuelGrades.Remove(item);
+        await db.SaveChangesAsync();
+        return NoContent();
     }
 }

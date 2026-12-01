@@ -4,20 +4,24 @@ namespace FuelQualitySereda.Models;
 
 public class FuelGrade
 {
-    public int Id { get; set; }
+    public int Id { get; private set; }
+    [MaxLength(100)]
+    public string Name { get; private set; } = string.Empty;
+    [MaxLength(30)]
+    public string FuelType { get; private set; } = string.Empty;
+    [MaxLength(1000)]
+    public string? Description { get; private set; }
 
-    [Display(Name = "Марка топлива")]
-    [Required(ErrorMessage = "Укажите название марки топлива.")]
-    [StringLength(100, ErrorMessage = "Название не должно превышать 100 символов.")]
-    public string Name { get; set; } = string.Empty;
+    public bool UpdateDetails(string name, string fuelType, string? description)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 100 ||
+            fuelType is not ("Бензин" or "Дизельное топливо") ||
+            description?.Length > 1000)
+            return false;
 
-    [Display(Name = "Вид топлива")]
-    [Required(ErrorMessage = "Выберите вид топлива.")]
-    [StringLength(30)]
-    [RegularExpression("^(Бензин|Дизельное топливо)$", ErrorMessage = "Выберите бензин или дизельное топливо.")]
-    public string FuelType { get; set; } = string.Empty;
-
-    [Display(Name = "Описание")]
-    [StringLength(1000, ErrorMessage = "Описание не должно превышать 1000 символов.")]
-    public string? Description { get; set; }
+        Name = name.Trim();
+        FuelType = fuelType;
+        Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        return true;
+    }
 }
