@@ -1,31 +1,31 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using ArmWrestlingSereda.Data;
-using ArmWrestlingSereda.Models;
+using FuelQualitySereda.Data;
+using FuelQualitySereda.Models;
 
-namespace ArmWrestlingSereda.Controllers
+namespace FuelQualitySereda.Controllers
 {
-    public class ArmwrestlersController : Controller
+    public class FuelGradesController : Controller
     {
-        private readonly ArmWrestlingSeredaContext _context;
+        private readonly FuelQualitySeredaContext _context;
 
-        public ArmwrestlersController(ArmWrestlingSeredaContext context)
+        public FuelGradesController(FuelQualitySeredaContext context)
         {
             _context = context;
         }
 
-        // GET: Armwrestlers
+        // GET: FuelGrades
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Armwrestler.ToListAsync());
+            return View(await _context.FuelGrades.ToListAsync());
         }
 
-        // GET: Armwrestlers/Details/5
+        // GET: FuelGrades/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -33,39 +33,39 @@ namespace ArmWrestlingSereda.Controllers
                 return NotFound();
             }
 
-            var armwrestler = await _context.Armwrestler
+            var fuelGrade = await _context.FuelGrades
                 .FirstOrDefaultAsync(m => m.Id == id);
-            if (armwrestler == null)
+            if (fuelGrade == null)
             {
                 return NotFound();
             }
 
-            return View(armwrestler);
+            return View(fuelGrade);
         }
 
-        // GET: Armwrestlers/Create
+        // GET: FuelGrades/Create
         public IActionResult Create()
         {
             return View();
         }
 
-        // POST: Armwrestlers/Create
+        // POST: FuelGrades/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,Country,Age,Weight,Wins,PreferredArm")] Armwrestler armwrestler)
+        public async Task<IActionResult> Create([Bind("Id,Name,FuelType,Description")] FuelGrade fuelGrade)
         {
             if (ModelState.IsValid)
             {
-                _context.Add(armwrestler);
+                _context.Add(fuelGrade);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            return View(armwrestler);
+            return View(fuelGrade);
         }
 
-        // GET: Armwrestlers/Edit/5
+        // GET: FuelGrades/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -73,22 +73,22 @@ namespace ArmWrestlingSereda.Controllers
                 return NotFound();
             }
 
-            var armwrestler = await _context.Armwrestler.FindAsync(id);
-            if (armwrestler == null)
+            var fuelGrade = await _context.FuelGrades.FindAsync(id);
+            if (fuelGrade == null)
             {
                 return NotFound();
             }
-            return View(armwrestler);
+            return View(fuelGrade);
         }
 
-        // POST: Armwrestlers/Edit/5
+        // POST: FuelGrades/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Country,Age,Weight,Wins,PreferredArm")] Armwrestler armwrestler)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,FuelType,Description")] FuelGrade fuelGrade)
         {
-            if (id != armwrestler.Id)
+            if (id != fuelGrade.Id)
             {
                 return NotFound();
             }
@@ -97,12 +97,12 @@ namespace ArmWrestlingSereda.Controllers
             {
                 try
                 {
-                    _context.Update(armwrestler);
+                    _context.Update(fuelGrade);
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!ArmwrestlerExists(armwrestler.Id))
+                    if (!FuelGradeExists(fuelGrade.Id))
                     {
                         return NotFound();
                     }
@@ -113,10 +113,10 @@ namespace ArmWrestlingSereda.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
-            return View(armwrestler);
+            return View(fuelGrade);
         }
 
-        // GET: Armwrestlers/Delete/5
+        // GET: FuelGrades/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -124,34 +124,34 @@ namespace ArmWrestlingSereda.Controllers
                 return NotFound();
             }
 
-            var armwrestler = await _context.Armwrestler
+            var fuelGrade = await _context.FuelGrades
                 .FirstOrDefaultAsync(m => m.Id == id);
-            if (armwrestler == null)
+            if (fuelGrade == null)
             {
                 return NotFound();
             }
 
-            return View(armwrestler);
+            return View(fuelGrade);
         }
 
-        // POST: Armwrestlers/Delete/5
+        // POST: FuelGrades/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var armwrestler = await _context.Armwrestler.FindAsync(id);
-            if (armwrestler != null)
+            var fuelGrade = await _context.FuelGrades.FindAsync(id);
+            if (fuelGrade != null)
             {
-                _context.Armwrestler.Remove(armwrestler);
+                _context.FuelGrades.Remove(fuelGrade);
             }
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
-        private bool ArmwrestlerExists(int id)
+        private bool FuelGradeExists(int id)
         {
-            return _context.Armwrestler.Any(e => e.Id == id);
+            return _context.FuelGrades.Any(e => e.Id == id);
         }
     }
 }

@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace ArmWrestlingSereda.Migrations
+namespace FuelQualitySereda.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration
@@ -11,21 +11,18 @@ namespace ArmWrestlingSereda.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Armwrestler",
+                name: "FuelGrades",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Country = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Age = table.Column<int>(type: "int", nullable: false),
-                    Weight = table.Column<double>(type: "float", nullable: false),
-                    Wins = table.Column<int>(type: "int", nullable: false),
-                    PreferredArm = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    FuelType = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Armwrestler", x => x.Id);
+                    table.PrimaryKey("PK_FuelGrades", x => x.Id);
                 });
         }
 
@@ -33,7 +30,7 @@ namespace ArmWrestlingSereda.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Armwrestler");
+                name: "FuelGrades");
         }
     }
 }

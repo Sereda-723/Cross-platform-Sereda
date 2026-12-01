@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using ArmWrestlingSereda.Models;
+using FuelQualitySereda.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ArmWrestlingSereda.Controllers
+namespace FuelQualitySereda.Controllers
 {
     public class HomeController : Controller
     {

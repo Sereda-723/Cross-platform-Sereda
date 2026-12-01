@@ -1,10 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using ArmWrestlingSereda.Data;
-using ArmWrestlingSereda.Models;
+using FuelQualitySereda.Data;
+using FuelQualitySereda.Models;
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddDbContext<ArmWrestlingSeredaContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("ArmWrestlingSeredaContext") ?? throw new InvalidOperationException("Connection string 'ArmWrestlingSeredaContext' not found.")));
+builder.Services.AddDbContext<FuelQualitySeredaContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("FuelQualitySeredaContext") ?? throw new InvalidOperationException("Connection string 'FuelQualitySeredaContext' not found.")));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -14,6 +14,7 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
 
+    services.GetRequiredService<FuelQualitySeredaContext>().Database.Migrate();
     SeedData.Initialize(services);
 }
 

@@ -1,4 +1,4 @@
-namespace ArmWrestlingSereda.Models
+namespace FuelQualitySereda.Models
 {
     public class ErrorViewModel
     {
