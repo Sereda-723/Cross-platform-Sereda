@@ -31,6 +31,8 @@ jobs:
         working-directory: client
       - run: npx playwright install chromium
         working-directory: client
+      - name: Build test server
+        run: dotnet build tests/Host/FuelQuality.TestHost.csproj --nologo
       - run: npm test
         working-directory: client
       - name: Verify published server with SQL Server LocalDB

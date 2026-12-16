@@ -27,6 +27,7 @@ export default defineConfig({
     {
       command: `"${process.env['DOTNET_PATH'] || 'dotnet'}" run --project ../tests/Host/FuelQuality.TestHost.csproj -- --urls http://127.0.0.1:5140`,
       url: 'http://127.0.0.1:5140/api/fuel-grades',
+      stdout: 'pipe',
       reuseExistingServer: false,
       timeout: 180_000,
     },
