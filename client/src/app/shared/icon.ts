@@ -5,7 +5,7 @@ import { Component, input } from '@angular/core';
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.7"
+    stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"
@@ -15,8 +15,8 @@ import { Component, input } from '@angular/core';
   styles: `
     :host {
       display: inline-flex;
-      width: 18px;
-      height: 18px;
+      width: 23px;
+      height: 23px;
       flex-shrink: 0;
     }
     svg {

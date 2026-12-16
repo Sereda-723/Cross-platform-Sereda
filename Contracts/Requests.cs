@@ -15,7 +15,7 @@ public sealed class FuelGradeRequest
 {
     [Required, StringLength(100)]
     public string Name { get; init; } = string.Empty;
-    [Required, RegularExpression("^(Бензин|Дизельное топливо)$")]
+    [Required, RegularExpression("^(Бензин|Дизельное топливо|Сжиженный газ|Сжатый природный газ)$")]
     public string FuelType { get; init; } = string.Empty;
     [StringLength(1000)]
     public string? Description { get; init; }

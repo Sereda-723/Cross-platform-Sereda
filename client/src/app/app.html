@@ -1,8 +1,8 @@
 <a class="skip-link" href="#content">К содержимому</a>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" routerLink="/checks" aria-label="Контроль топлива, главная"
-      ><img src="/logo.svg" width="32" height="32" alt="" /><span>Контроль топлива</span></a
+    <a class="brand" [routerLink]="auth.session() ? '/checks' : '/login'" aria-label="Контроль топлива, главная"
+      ><img src="/logo.svg" width="44" height="44" alt="" /><span>Контроль топлива</span></a
     >
     <div class="account">
       @if (auth.session(); as session) {
@@ -11,17 +11,17 @@
         }}</span><button class="button compact" (click)="logout()">
           <app-icon name="logout" />Выйти
         </button>
-      } @else {
-        <a class="button compact" routerLink="/login">Войти</a>
       }
     </div>
   </div>
+  @if (auth.session()) {
   <nav class="menu" aria-label="Основное меню">
     <a routerLink="/checks" routerLinkActive="active" ariaCurrentWhenActive="page">Проверки</a>
     <a routerLink="/fuel" routerLinkActive="active" ariaCurrentWhenActive="page">Топливо</a>
     <a routerLink="/stations" routerLinkActive="active" ariaCurrentWhenActive="page">АЗС</a>
     <a routerLink="/reports" routerLinkActive="active" ariaCurrentWhenActive="page">Отчёты</a>
   </nav>
+  }
 </header>
 <main id="content" tabindex="-1"><router-outlet /></main>
-<footer class="site-footer">© 2026 Контроль топлива</footer>
+<footer class="site-footer">Учёт качества топлива</footer>

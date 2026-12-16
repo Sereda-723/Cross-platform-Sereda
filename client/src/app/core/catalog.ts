@@ -1,4 +1,5 @@
 import { Column, Resource } from './models';
+export const fuelTypes = ["Бензин","Дизельное топливо","Сжиженный газ","Сжатый природный газ"];
 export interface Field {
   key: string;
   label: string;
@@ -32,10 +33,7 @@ export const catalogs: Record<Resource, Catalog> = {
         label: 'Вид топлива',
         required: true,
         type: 'select',
-        options: [
-          { value: 'Бензин', label: 'Бензин' },
-          { value: 'Дизельное топливо', label: 'Дизельное топливо' },
-        ],
+        options: fuelTypes.map((value) => ({ value, label: value })),
       },
       { key: 'description', label: 'Описание', type: 'textarea', max: 1000 },
     ],

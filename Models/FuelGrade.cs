@@ -15,7 +15,7 @@ public class FuelGrade
     public bool UpdateDetails(string name, string fuelType, string? description)
     {
         if (string.IsNullOrWhiteSpace(name) || name.Length > 100 ||
-            fuelType is not ("Бензин" or "Дизельное топливо") ||
+            fuelType is not ("Бензин" or "Дизельное топливо" or "Сжиженный газ" or "Сжатый природный газ") ||
             description?.Length > 1000)
             return false;
 

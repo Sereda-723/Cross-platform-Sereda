@@ -7,6 +7,7 @@ import { Session, TokenResponse } from './models';
 @Injectable({ providedIn: 'root' })
 export class Auth {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly key = 'fuel-quality-session';
   private readonly current = signal<Session | null>(null);
   readonly session = this.current.asReadonly();
@@ -47,7 +48,10 @@ export class Auth {
       /* Session still works in memory. */
     }
     this.timer = setTimeout(
-      () => this.clear(),
+      () => {
+        this.clear();
+        void this.router.navigate(['/login']);
+      },
       Math.max(0, Date.parse(session.expiresAtUtc) - Date.now()),
     );
   }

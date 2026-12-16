@@ -7,6 +7,7 @@ const entityRoutes: Routes = (Object.keys(resourcePaths) as Resource[]).flatMap(
     {
       path,
       loadComponent: () => import('./pages/records').then((m) => m.Records),
+      canActivate: [signedIn],
       data: { resource },
     },
     {
@@ -24,6 +25,7 @@ const entityRoutes: Routes = (Object.keys(resourcePaths) as Resource[]).flatMap(
     {
       path: `${path}/:id`,
       loadComponent: () => import('./pages/record').then((m) => m.RecordPage),
+      canActivate: [signedIn],
       data: { resource, mode: 'view' },
     },
   ];

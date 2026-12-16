@@ -6,11 +6,18 @@ async function admin(page: Page) {
   await page.getByRole('button', { name: 'Войти', exact: true }).click();
   await expect(page.getByText('Администратор', { exact: true })).toBeVisible();
 }
+async function guest(page: Page, path = '/') {
+  await page.goto(path);
+  await expect(page.getByRole('heading', { name: 'Вход', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Основное меню' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Войти как гость' }).click();
+  await expect(page.getByText('Гость', { exact: true })).toBeVisible();
+}
 const save = (page: Page) => page.getByRole('button', { name: 'Сохранить', exact: true }).click();
 test('таблицы, сортировка, поиск, фильтры, карточки и маршруты', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/fuel');
+  await guest(page, '/fuel');
   await expect(page.locator('tbody tr')).toHaveCount(4);
   await page.getByRole('button', { name: 'Марка', exact: false }).click();
   await expect(page.locator('th').filter({ hasText: 'Марка' })).toHaveAttribute(
@@ -40,6 +47,9 @@ test('таблицы, сортировка, поиск, фильтры, карт
   expect(errors).toEqual([]);
 });
 test('форма входа, неверный пароль, гостевая роль и охрана маршрутов', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/login/);
+  await expect(page.getByRole('navigation', { name: 'Основное меню' })).toHaveCount(0);
   await page.goto('/reports');
   await expect(page).toHaveURL(/login\?returnUrl/);
   await page.getByRole('button', { name: 'Войти', exact: true }).click();
@@ -202,12 +212,23 @@ test('сервер проверяет пароль, роль, данные и н
       })
     ).status(),
   ).toBe(400);
+  for (const fuelType of ['Сжиженный газ', 'Сжатый природный газ']) {
+    const adminHeaders = { Authorization: `Bearer ${adminToken.token}` };
+    const created = await request.post('/api/fuel-grades', {
+      headers: adminHeaders,
+      data: { name: 'Тест газомоторного топлива', fuelType },
+    });
+    expect(created.status()).toBe(201);
+    const item = await created.json();
+    expect(item.fuelType).toBe(fuelType);
+    expect((await request.delete('/api/fuel-grades/' + item.id, { headers: adminHeaders })).status()).toBe(204);
+  }
   expect((await request.get('/api/missing')).status()).toBe(404);
   expect((await request.get('/api/fuel-grades/999999')).status()).toBe(404);
 });
 test('ошибка сети и повторная загрузка', async ({ page }) => {
   await page.route('**/api/gas-stations', (route) => route.abort());
-  await page.goto('/stations');
+  await guest(page, '/stations');
   await expect(page.getByRole('alert')).toContainText('Сервер недоступен.');
   await page.unroute('**/api/gas-stations');
   await page.getByRole('button', { name: 'Повторить' }).click();
@@ -232,11 +253,12 @@ test('сессия сохраняется при обновлении, неве�
   });
   await page.goto('/reports');
   await expect(page).toHaveURL(/login/);
-  await expect(page.getByRole('link', { name: 'Войти', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Вход', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Основное меню' })).toHaveCount(0);
 });
 test('мобильный экран и обновление вложенного маршрута', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/checks?view=cards');
+  await guest(page, '/checks?view=cards');
   await expect(page.locator('.record-card')).toHaveCount(3);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page
