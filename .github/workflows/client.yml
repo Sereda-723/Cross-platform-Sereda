@@ -1,0 +1,49 @@
+name: Verify Angular client
+on:
+  push:
+    branches: [feature/lab2-angular-client]
+  pull_request:
+    paths: ['client/**', 'tests/**', 'Controllers/**', 'Contracts/**', 'Program.cs', 'FuelQualitySereda.csproj', 'appsettings*.json', '.github/workflows/client.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+        working-directory: client
+      - run: npm run build:server
+        working-directory: client
+      - run: npm run test:unit
+        working-directory: client
+      - run: npx playwright install chromium
+        working-directory: client
+      - run: npm test
+        working-directory: client
+      - name: Verify published server with SQL Server LocalDB
+        shell: pwsh
+        run: |
+          sqllocaldb start MSSQLLocalDB
+          dotnet publish FuelQualitySereda.csproj -c Release -p:UseAppHost=false -o artifacts/publish
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/verify_release.py
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: client-test-results
+          path: |
+            client/test-results
+            artifacts/api.log

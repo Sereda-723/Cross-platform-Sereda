@@ -365,3 +365,10 @@ FodyWeavers.xsd
 /artifacts/
 
 **/__pycache__/
+
+# Angular and browser tests
+client/dist/
+client/.angular/
+client/playwright-report/
+client/test-results/
+/wwwroot/

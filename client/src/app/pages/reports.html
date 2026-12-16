@@ -1,0 +1,84 @@
+<div class="page-heading"><h1>Отчёты</h1></div>
+<section class="workspace" aria-label="Отчёты">
+  <div class="toolbar">
+    <select aria-label="Отчёт" [ngModel]="report()" (ngModelChange)="changeReport($event)">
+      <option value="summary">Сводка по АЗС</option>
+      <option value="station">Проверки АЗС</option>
+      <option value="fuel">История марки топлива</option>
+      <option value="failed">Несоответствия</option>
+    </select>
+    @if (report() === 'station') {
+      <select aria-label="АЗС" [ngModel]="selected()" (ngModelChange)="query({ id: $event })">
+        <option value="">Выберите АЗС</option>
+        @for (item of stations(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    }
+    @if (report() === 'fuel') {
+      <select aria-label="Топливо" [ngModel]="selected()" (ngModelChange)="query({ id: $event })">
+        <option value="">Выберите топливо</option>
+        @for (item of fuels(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    }
+    <div class="view-switch" role="group" aria-label="Вид отчёта">
+      <button
+        class="icon-button"
+        [class.selected]="view() === 'table'"
+        [attr.aria-pressed]="view() === 'table'"
+        (click)="query({ view: 'table' })"
+        aria-label="Таблица"
+      >
+        <app-icon name="table" /></button
+      ><button
+        class="icon-button"
+        [class.selected]="view() === 'cards'"
+        [attr.aria-pressed]="view() === 'cards'"
+        (click)="query({ view: 'cards' })"
+        aria-label="Карточки"
+      >
+        <app-icon name="cards" />
+      </button>
+    </div>
+  </div>
+  @if (view() === 'cards') {
+    <div class="card-sort">
+      <label for="report-sort">Сортировка</label
+      ><select id="report-sort" [ngModel]="sort()" (ngModelChange)="query({ sort: $event })">
+        <option value="id">№</option>
+        @for (column of columns(); track column.key) {
+          @if (column.key !== 'id') {
+            <option [value]="column.key">{{ column.label }}</option>
+          }
+        }</select
+      ><button
+        class="button"
+        (click)="query({ dir: direction() === 'asc' ? 'desc' : 'asc' })"
+        aria-label="Изменить направление сортировки"
+      >
+        {{ direction() === 'asc' ? 'По возрастанию ↑' : 'По убыванию ↓' }}
+      </button>
+    </div>
+  }
+  @if (loading()) {
+    <div class="empty" role="status">Загрузка…</div>
+  } @else if (error()) {
+    <div class="error-state" role="alert">
+      {{ error() }}<button class="button" (click)="retry()">Повторить</button>
+    </div>
+  } @else if ((report() === 'station' || report() === 'fuel') && !selected()) {
+    <div class="empty">{{ report() === 'station' ? 'Выберите АЗС' : 'Выберите топливо' }}</div>
+  } @else {
+    <app-data-view
+      [rows]="rows()"
+      [columns]="columns()"
+      [view]="view()"
+      [sort]="sort()"
+      [direction]="direction()"
+      (sortChanged)="changeSort($event)"
+      [basePath]="report() === 'summary' ? '' : '/checks'"
+    />
+  }
+</section>

@@ -1,0 +1,130 @@
+@if (!rows().length) {
+  <div class="empty">Записей нет</div>
+} @else if (view() === 'table') {
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          @for (column of columns(); track column.key) {
+            <th
+              [attr.aria-sort]="
+                sort() === column.key
+                  ? direction() === 'asc'
+                    ? 'ascending'
+                    : 'descending'
+                  : 'none'
+              "
+            >
+              <button type="button" class="sort-button" (click)="changeSort(column.key)">
+                {{ column.label
+                }}<span aria-hidden="true">{{
+                  sort() === column.key ? (direction() === 'asc' ? '↑' : '↓') : '↕'
+                }}</span>
+              </button>
+            </th>
+          }
+          @if (basePath()) {
+            <th class="actions-heading"><span class="sr-only">Действия</span></th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of ordered(); track row.id) {
+          <tr>
+            @for (column of columns(); track column.key) {
+              <td [class.number]="column.key === 'id'">
+                <span [class]="column.type === 'result' ? 'badge ' + row[column.key] : ''">{{
+                  text(row, column)
+                }}</span>
+              </td>
+            }
+            @if (basePath()) {
+              <td>
+                <div class="row-actions">
+                  <a
+                    class="icon-button"
+                    [routerLink]="[basePath(), row.id]"
+                    [attr.aria-label]="'Открыть запись ' + row.id"
+                    title="Открыть"
+                    ><app-icon name="open"
+                  /></a>
+                  @if (canEdit()) {
+                    <a
+                      class="icon-button"
+                      [routerLink]="[basePath(), row.id, 'edit']"
+                      [attr.aria-label]="'Изменить запись ' + row.id"
+                      title="Изменить"
+                      ><app-icon name="edit"
+                    /></a>
+                    <button
+                      type="button"
+                      class="icon-button danger"
+                      (click)="remove.emit(row)"
+                      [attr.aria-label]="'Удалить запись ' + row.id"
+                      title="Удалить"
+                    >
+                      <app-icon name="trash" />
+                    </button>
+                  }
+                </div>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <div class="card-grid">
+    @for (row of ordered(); track row.id) {
+      <article class="record-card">
+        <div class="card-top">
+          <span class="record-id">№ {{ row.id }}</span>
+          @if (basePath()) {
+            <div class="row-actions">
+              <a
+                class="icon-button"
+                [routerLink]="[basePath(), row.id]"
+                [attr.aria-label]="'Открыть запись ' + row.id"
+                title="Открыть"
+                ><app-icon name="open"
+              /></a>
+              @if (canEdit()) {
+                <a
+                  class="icon-button"
+                  [routerLink]="[basePath(), row.id, 'edit']"
+                  [attr.aria-label]="'Изменить запись ' + row.id"
+                  title="Изменить"
+                  ><app-icon name="edit"
+                /></a>
+                <button
+                  type="button"
+                  class="icon-button danger"
+                  (click)="remove.emit(row)"
+                  [attr.aria-label]="'Удалить запись ' + row.id"
+                  title="Удалить"
+                >
+                  <app-icon name="trash" />
+                </button>
+              }
+            </div>
+          }
+        </div>
+        <dl>
+          @for (column of columns(); track column.key) {
+            @if (column.key !== 'id') {
+              <div>
+                <dt>{{ column.label }}</dt>
+                <dd>
+                  <span [class]="column.type === 'result' ? 'badge ' + row[column.key] : ''">{{
+                    text(row, column)
+                  }}</span>
+                </dd>
+              </div>
+            }
+          }
+        </dl>
+      </article>
+    }
+  </div>
+}

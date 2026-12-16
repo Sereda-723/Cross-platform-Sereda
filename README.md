@@ -1,7 +1,41 @@
-# FuelQualitySereda — лабораторная работа 2
+# Контроль качества топлива: Web API + Angular
 
 ASP.NET Core Web API, .NET 9, EF Core 9, SQL Server LocalDB.
 Тема: марки топлива, АЗС и проверки качества. Результат проверки вводит пользователь.
+
+## Ветки и клиентская лабораторная
+
+- `main` сохраняет серверную часть без Angular.
+- `feature/lab2-angular-client` содержит сервер и клиент в папке `client`.
+
+Можно сначала изучить сервер в `main`, затем переключиться на клиентскую ветку:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/lab2-angular-client
+```
+
+Если локальная ветка уже создана: `git switch feature/lab2-angular-client`, затем `git pull --ff-only`.
+
+Запуск Angular в отдельном терминале:
+
+```powershell
+cd client
+npm ci
+npm start
+```
+
+Адрес интерфейса: http://localhost:4200. Нужен Node.js 24 LTS (24.15+).
+Параллельно запустите API командой ниже. Логины: `admin` и `guest`.
+Перед первым входом задайте собственный пароль администратора из корня проекта:
+
+```powershell
+dotnet user-secrets set "DemoAccounts:admin" "ВАШ_ПАРОЛЬ" --project FuelQualitySereda.csproj
+```
+
+Пароль хранится локально вне репозитория и проверяется сервером через `POST /api/auth/login`.
+Для входа кнопкой «Войти как гость» пароль не требуется. При необходимости так же задайте `DemoAccounts:guest` для гостевой формы входа.
+Все существующие маршруты API и Postman сохранены. Подробности, структура файлов, проверка и общая сборка: [client/README.md](client/README.md).
 
 ## Запуск из исходников (Windows)
 
@@ -12,7 +46,7 @@ ASP.NET Core Web API, .NET 9, EF Core 9, SQL Server LocalDB.
 dotnet run --project FuelQualitySereda.csproj --launch-profile http
 ```
 
-Сервер: `http://localhost:5139`. Страниц интерфейса нет; корневой адрес возвращает 404.
+Сервер: `http://localhost:5139`. При отдельном запуске API корневой адрес возвращает 404. После сборки клиента в `wwwroot` сервер также раздаёт интерфейс.
 Проверка работы: `GET http://localhost:5139/api/fuel-grades`.
 База `FuelQualitySereda` создаётся миграциями при запуске. Миграция ЛР1 сохранена;
 существующие марки топлива не удаляются. Начальные учебные данные добавляются

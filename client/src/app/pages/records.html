@@ -1,0 +1,146 @@
+<div class="page-heading">
+  <div class="title-line">
+    <h1>{{ catalog().title }}</h1>
+    <span class="count">{{ filtered().length }}</span>
+  </div>
+  @if (auth.isAdmin()) {
+    <a class="button primary" [routerLink]="[basePath(), 'new']"
+      ><app-icon name="plus" />Добавить</a
+    >
+  }
+</div>
+<section class="workspace" aria-label="Список записей">
+  <div class="toolbar">
+    <label class="search"
+      ><app-icon name="search" /><span class="sr-only">Поиск</span
+      ><input
+        type="search"
+        placeholder="Поиск"
+        [ngModel]="search()"
+        (ngModelChange)="query('q', $event)"
+    /></label>
+    @switch (catalog().resource) {
+      @case ('quality-checks') {
+        <select aria-label="АЗС" [ngModel]="station()" (ngModelChange)="query('station', $event)">
+          <option value="">Все АЗС</option>
+          @for (item of stations(); track item.id) {
+            <option [value]="item.id">{{ item.name }}</option>
+          }
+        </select>
+        <select aria-label="Топливо" [ngModel]="fuel()" (ngModelChange)="query('fuel', $event)">
+          <option value="">Всё топливо</option>
+          @for (item of fuels(); track item.id) {
+            <option [value]="item.id">{{ item.name }}</option>
+          }
+        </select>
+        <select
+          aria-label="Результат"
+          [ngModel]="filter()"
+          (ngModelChange)="query('filter', $event)"
+        >
+          <option value="">Все результаты</option>
+          @for (result of results; track result[0]) {
+            <option [value]="result[0]">{{ result[1] }}</option>
+          }
+        </select>
+      }
+      @case ('fuel-grades') {
+        <select
+          aria-label="Вид топлива"
+          [ngModel]="filter()"
+          (ngModelChange)="query('filter', $event)"
+        >
+          <option value="">Все виды</option>
+          <option>Бензин</option>
+          <option>Дизельное топливо</option>
+        </select>
+      }
+      @case ('gas-stations') {
+        <select aria-label="Город" [ngModel]="filter()" (ngModelChange)="query('filter', $event)">
+          <option value="">Все города</option>
+          @for (city of cityOptions(); track city) {
+            <option>{{ city }}</option>
+          }
+        </select>
+      }
+    }
+    <div class="view-switch" role="group" aria-label="Вид списка">
+      <button
+        type="button"
+        class="icon-button"
+        [class.selected]="view() === 'table'"
+        [attr.aria-pressed]="view() === 'table'"
+        (click)="query('view', 'table')"
+        aria-label="Таблица"
+        title="Таблица"
+      >
+        <app-icon name="table" />
+      </button>
+      <button
+        type="button"
+        class="icon-button"
+        [class.selected]="view() === 'cards'"
+        [attr.aria-pressed]="view() === 'cards'"
+        (click)="query('view', 'cards')"
+        aria-label="Карточки"
+        title="Карточки"
+      >
+        <app-icon name="cards" />
+      </button>
+    </div>
+  </div>
+  @if (view() === 'cards') {
+    <div class="card-sort">
+      <label for="card-sort">Сортировка</label
+      ><select id="card-sort" [ngModel]="sort()" (ngModelChange)="query('sort', $event)">
+        @for (column of catalog().columns; track column.key) {
+          <option [value]="column.key">{{ column.label }}</option>
+        }</select
+      ><button
+        class="button"
+        (click)="query('dir', direction() === 'asc' ? 'desc' : 'asc')"
+        aria-label="Изменить направление сортировки"
+      >
+        {{ direction() === 'asc' ? 'По возрастанию ↑' : 'По убыванию ↓' }}
+      </button>
+    </div>
+  }
+  @if (loading()) {
+    <div class="empty" role="status">Загрузка…</div>
+  } @else if (error()) {
+    <div class="error-state" role="alert">
+      {{ error() }}<button class="button" (click)="retry()">Повторить</button>
+    </div>
+  } @else {
+    <app-data-view
+      [rows]="filtered()"
+      [columns]="catalog().columns"
+      [view]="view()"
+      [basePath]="basePath()"
+      [canEdit]="auth.isAdmin()"
+      [sort]="sort()"
+      [direction]="direction()"
+      (sortChanged)="changeSort($event)"
+      (remove)="askDelete($event)"
+    />
+  }
+</section>
+@if (message()) {
+  <p class="success-message" role="status">{{ message() }}</p>
+}
+<dialog
+  #deleteDialog
+  aria-labelledby="delete-title"
+  (cancel)="deleting() ? $event.preventDefault() : null"
+>
+  <h2 id="delete-title">Удалить запись № {{ pendingDelete()?.id }}?</h2>
+  @if (deleteError()) {
+    <p class="error-message" role="alert">{{ deleteError() }}</p>
+  }
+  <div class="form-actions">
+    <button class="button" autofocus (click)="cancelDelete()" [disabled]="deleting()">Отмена</button
+    ><button class="button destructive" (click)="confirmDelete()" [disabled]="deleting()">
+      {{ deleting() ? 'Удаление…' : 'Удалить' }}
+    </button>
+  </div>
+</dialog>

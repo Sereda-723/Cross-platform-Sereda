@@ -36,11 +36,19 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<FuelQualitySeredaContext>();
-    await db.Database.MigrateAsync();
+    if (db.Database.IsRelational()) await db.Database.MigrateAsync();
+    else await db.Database.EnsureCreatedAsync();
     await SeedData.InitializeAsync(db);
 }
 app.UseExceptionHandler();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+// Unknown API routes must keep returning 404 instead of the Angular index page.
+app.MapFallbackToFile("{*path:nonfile}", "index.html").WithMetadata(new Microsoft.AspNetCore.Authorization.AllowAnonymousAttribute());
+app.Map("/api/{**path}", () => Results.NotFound());
 app.Run();
+
+public partial class Program { }

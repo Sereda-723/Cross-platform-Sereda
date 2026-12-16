@@ -1,0 +1,100 @@
+<a class="back-link" [routerLink]="basePath"><app-icon name="arrow" />{{ catalog().title }}</a>
+<div class="page-heading">
+  <h1>{{ heading }}</h1>
+  @if (mode() === 'view' && auth.isAdmin() && !loading() && !error()) {
+    <a class="button primary" [routerLink]="[basePath, id(), 'edit']"
+      ><app-icon name="edit" />Изменить</a
+    >
+  }
+</div>
+@if (loading()) {
+  <div class="workspace empty" role="status">Загрузка…</div>
+} @else {
+  @if (error()) {
+    <p class="error-message" role="alert">{{ error() }}</p>
+  }
+  @if (form.controls[catalog().fields[0].key]) {
+    <section class="workspace form-panel">
+      @if (mode() === 'view') {
+        <dl class="detail-list">
+          @for (field of catalog().fields; track field.key) {
+            <div>
+              <dt>{{ field.label }}</dt>
+              <dd>{{ display(field) }}</dd>
+            </div>
+          }
+        </dl>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+          @for (field of catalog().fields; track field.key) {
+            <div class="field">
+              <label [for]="field.key"
+                >{{ field.label }}
+                @if (required(field)) {
+                  <span aria-hidden="true"> *</span>
+                }
+              </label>
+              @switch (field.type) {
+                @case ('select') {
+                  <select
+                    [id]="field.key"
+                    [formControlName]="field.key"
+                    [attr.aria-required]="required(field)"
+                    [attr.aria-invalid]="!!fieldError(field)"
+                    [attr.aria-describedby]="fieldError(field) ? field.key + '-error' : null"
+                  >
+                    <option value="" disabled>Выберите</option>
+                    @for (option of options(field); track option.value) {
+                      <option [ngValue]="option.value">{{ option.label }}</option>
+                    }
+                  </select>
+                }
+                @case ('textarea') {
+                  <textarea
+                    [id]="field.key"
+                    [formControlName]="field.key"
+                    rows="4"
+                    [attr.maxlength]="field.max"
+                    [attr.aria-required]="required(field)"
+                    [attr.aria-invalid]="!!fieldError(field)"
+                    [attr.aria-describedby]="fieldError(field) ? field.key + '-error' : null"
+                  ></textarea>
+                }
+                @case ('date') {
+                  <input
+                    type="datetime-local"
+                    [id]="field.key"
+                    [formControlName]="field.key"
+                    [max]="maxDate"
+                    [attr.aria-required]="required(field)"
+                    [attr.aria-invalid]="!!fieldError(field)"
+                    [attr.aria-describedby]="fieldError(field) ? field.key + '-error' : null"
+                  />
+                }
+                @default {
+                  <input
+                    [id]="field.key"
+                    [formControlName]="field.key"
+                    [attr.maxlength]="field.max"
+                    [attr.aria-required]="required(field)"
+                    [attr.aria-invalid]="!!fieldError(field)"
+                    [attr.aria-describedby]="fieldError(field) ? field.key + '-error' : null"
+                  />
+                }
+              }
+              @if (fieldError(field)) {
+                <span class="field-error" [id]="field.key + '-error'">{{ fieldError(field) }}</span>
+              }
+            </div>
+          }
+          <div class="form-actions">
+            <a class="button" [routerLink]="basePath">Отмена</a
+            ><button type="submit" class="button primary" [disabled]="saving()">
+              {{ saving() ? 'Сохранение…' : 'Сохранить' }}
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+  }
+}
