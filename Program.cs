@@ -4,6 +4,8 @@ using FuelQualitySereda.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using FuelQualitySereda.Services;
+
 
 var builder = WebApplication.CreateBuilder(args);
 var auth = new AuthOptions();
@@ -13,6 +15,12 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddDbContext<FuelQualitySeredaContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("FuelQualitySeredaContext")));
+
+builder.Services.AddScoped<FuelGradeService>();
+builder.Services.AddScoped<GasStationService>();
+builder.Services.AddScoped<QualityCheckService>();
+builder.Services.AddScoped<ReportsService>();
+builder.Services.AddScoped<AuthService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
     options.MapInboundClaims = false;
