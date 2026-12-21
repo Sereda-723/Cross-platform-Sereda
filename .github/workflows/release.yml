@@ -17,12 +17,22 @@ jobs:
           dotnet-version: 9.0.x
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Start SQL Server LocalDB
         run: sqllocaldb start MSSQLLocalDB
+      - name: Build Angular into server
+        working-directory: client
+        run: |
+          npm ci
+          npm run build:server
+          npm run test:unit
+      - name: Verify assessment calculations
+        run: dotnet test tests/Assessment/FuelQuality.AssessmentTests.csproj --nologo
       - name: Publish
         run: dotnet publish FuelQualitySereda.csproj -c Release -p:UseAppHost=false -o artifacts/publish
       - name: Verify published API and Postman
@@ -46,4 +56,4 @@ jobs:
             git push origin lab1-mvc
           }
           $tag = 'lab2-' + '${{ github.sha }}'.Substring(0, 7)
-          gh release create $tag artifacts/FuelQualitySereda-Lab2.zip --target '${{ github.sha }}' --title 'ЛР2: Web API оценки качества топлива' --notes 'Три модели, CRUD, четыре LINQ-отчёта, JWT и Postman. Сборка проверена с SQL Server LocalDB и после перезапуска.'
+          gh release create $tag artifacts/FuelQualitySereda-Lab2.zip --target '${{ github.sha }}' --title 'ЛР2: расчёт качества топлива, Angular и Web API' --notes 'Расчёт по шести показателям, архив и сравнение партий, экспорт XML/CSV. Angular включён в серверную сборку. Сохранены CRUD, LINQ, JWT и Postman.'

@@ -21,6 +21,8 @@ builder.Services.AddScoped<GasStationService>();
 builder.Services.AddScoped<QualityCheckService>();
 builder.Services.AddScoped<ReportsService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddSingleton<AssessmentCalculator>();
+builder.Services.AddScoped<AssessmentService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
     options.MapInboundClaims = false;
@@ -47,6 +49,7 @@ using (var scope = app.Services.CreateScope())
     if (db.Database.IsRelational()) await db.Database.MigrateAsync();
     else await db.Database.EnsureCreatedAsync();
     await SeedData.InitializeAsync(db);
+    await AssessmentDemoData.InitializeAsync(db, scope.ServiceProvider.GetRequiredService<AssessmentCalculator>());
 }
 app.UseExceptionHandler();
 app.UseDefaultFiles();

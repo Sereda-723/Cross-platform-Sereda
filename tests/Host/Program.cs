@@ -31,7 +31,8 @@ public static class TestHost
             foreach (var header in response.Headers.Concat(response.Content.Headers))
                 context.Response.Headers[header.Key] = header.Value.ToArray();
             context.Response.Headers.Remove("transfer-encoding");
-            await response.Content.CopyToAsync(context.Response.Body, context.RequestAborted);
+            if (context.Request.Method != "HEAD" && context.Response.StatusCode is not (204 or 304))
+                await response.Content.CopyToAsync(context.Response.Body, context.RequestAborted);
         });
         await app.RunAsync();
     }

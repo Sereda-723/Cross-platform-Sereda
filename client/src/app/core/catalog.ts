@@ -1,5 +1,5 @@
 import { Column, Resource } from './models';
-export const fuelTypes = ["Бензин","Дизельное топливо","Сжиженный газ","Сжатый природный газ"];
+export const fuelTypes = ['Бензин', 'Дизельное топливо'];
 export interface Field {
   key: string;
   label: string;

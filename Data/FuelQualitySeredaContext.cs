@@ -9,6 +9,7 @@ public class FuelQualitySeredaContext(DbContextOptions<FuelQualitySeredaContext>
     public DbSet<FuelGrade> FuelGrades => Set<FuelGrade>();
     public DbSet<GasStation> GasStations => Set<GasStation>();
     public DbSet<QualityCheck> QualityChecks => Set<QualityCheck>();
+    public DbSet<FuelAssessment> FuelAssessments => Set<FuelAssessment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -97,7 +97,7 @@ export class Login {
         void this.router.navigateByUrl(
           target?.startsWith('/') && !target.startsWith('//') && !target.startsWith('/login')
             ? target
-            : '/checks',
+            : '/assessment',
         );
       },
       error: (error) => {

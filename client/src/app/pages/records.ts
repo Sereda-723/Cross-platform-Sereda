@@ -119,16 +119,25 @@ export class Records {
       .subscribe((data) => {
         if (data) {
           this.stations.set(data.stations);
-          this.fuels.set(data.fuels);
+          const supportedFuels = data.fuels.filter((f) =>
+            ['Бензин', 'Дизельное топливо'].includes(f.fuelType),
+          );
+          this.fuels.set(supportedFuels);
           this.items.set(
-            data.items.map((item) => {
-              const check = item as QualityCheck;
-              return {
-                ...item,
-                station: data.stations.find((s) => s.id === check.gasStationId)?.name ?? '',
-                fuel: data.fuels.find((f) => f.id === check.fuelGradeId)?.name ?? '',
-              };
-            }),
+            data.items
+              .filter(
+                (item) =>
+                  this.catalog().resource !== 'fuel-grades' ||
+                  supportedFuels.some((f) => f.id === item.id),
+              )
+              .map((item) => {
+                const check = item as QualityCheck;
+                return {
+                  ...item,
+                  station: data.stations.find((s) => s.id === check.gasStationId)?.name ?? '',
+                  fuel: data.fuels.find((f) => f.id === check.fuelGradeId)?.name ?? '',
+                };
+              }),
           );
         }
         this.loading.set(false);
