@@ -21,7 +21,7 @@
           <div class="lot-fields">
             <label class="field"
               >Марка топлива<select
-                name="fuelCode"
+                name="fuelCode" aria-label="Марка топлива"
                 [ngModel]="profile()!.code"
                 (ngModelChange)="selectFuel($event)"
               >
