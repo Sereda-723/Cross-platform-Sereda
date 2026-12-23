@@ -1,10 +1,11 @@
 import { Component, computed, input, output } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Column, Result, resultLabels, Row, utcDate } from '../core/models';
 import { Icon } from './icon';
 @Component({
   selector: 'app-data-view',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, NgTemplateOutlet],
   templateUrl: './data-view.html',
 })
 export class DataView {

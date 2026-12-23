@@ -1,7 +1,7 @@
 name: Verify Angular client
 on:
   push:
-    branches: [main, 'feature/**']
+    branches: [main, 'feature/**', 'refactor/**']
   pull_request:
     paths: ['client/**', 'tests/**', 'Controllers/**', 'Contracts/**', 'Services/**', 'Data/**', 'Models/**', 'Migrations/**', 'Program.cs', 'FuelQualitySereda.csproj', 'appsettings*.json', '.github/workflows/client.yml']
   workflow_dispatch:

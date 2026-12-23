@@ -23,12 +23,13 @@ import {
   resultLabels,
   Row,
 } from '../core/models';
+import { ViewSwitch } from '../shared/view-switch';
 import { DataView } from '../shared/data-view';
 import { Icon } from '../shared/icon';
 
 @Component({
   selector: 'app-records',
-  imports: [FormsModule, RouterLink, DataView, Icon],
+  imports: [FormsModule, RouterLink, DataView, Icon, ViewSwitch],
   templateUrl: './records.html',
 })
 export class Records {

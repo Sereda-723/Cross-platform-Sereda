@@ -64,30 +64,8 @@
         </select>
       }
     }
-    <div class="view-switch" role="group" aria-label="Вид списка">
-      <button
-        type="button"
-        class="icon-button"
-        [class.selected]="view() === 'table'"
-        [attr.aria-pressed]="view() === 'table'"
-        (click)="query('view', 'table')"
-        aria-label="Таблица"
-        title="Таблица"
-      >
-        <app-icon name="table" />
-      </button>
-      <button
-        type="button"
-        class="icon-button"
-        [class.selected]="view() === 'cards'"
-        [attr.aria-pressed]="view() === 'cards'"
-        (click)="query('view', 'cards')"
-        aria-label="Карточки"
-        title="Карточки"
-      >
-        <app-icon name="cards" />
-      </button>
-    </div>
+    <div appViewSwitch class="view-switch" role="group" aria-label="Вид списка"
+      [view]="view()" (viewChange)="query('view', $event)" [titles]="true"></div>
   </div>
   @if (view() === 'cards') {
     <div class="card-sort">

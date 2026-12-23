@@ -7,10 +7,10 @@ import { Api, errorText } from '../core/api';
 import { catalogs } from '../core/catalog';
 import { CheckReport, Column, FuelGrade, GasStation, Row, StationSummary } from '../core/models';
 import { DataView } from '../shared/data-view';
-import { Icon } from '../shared/icon';
+import { ViewSwitch } from '../shared/view-switch';
 @Component({
   selector: 'app-reports',
-  imports: [FormsModule, DataView, Icon],
+  imports: [FormsModule, DataView, ViewSwitch],
   templateUrl: './reports.html',
 })
 export class Reports {

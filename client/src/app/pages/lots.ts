@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Assessment, AssessmentApi, assessmentLabels } from '../core/assessment';
+import { ViewSwitch } from '../shared/view-switch';
 import { errorText } from '../core/api';
 
 @Component({
   selector: 'app-lots',
-  imports: [RouterLink, FormsModule, DatePipe, DecimalPipe],
+  imports: [RouterLink, FormsModule, DatePipe, DecimalPipe, ViewSwitch],
   template: `
     <div class="page-heading">
       <div>
@@ -50,23 +51,8 @@ import { errorText } from '../core/api';
           <option value="score">По оценке</option>
           <option value="lot">По номеру партии</option>
         </select>
-        <div class="view-switch" role="group" aria-label="Вид архива">
-          <button
-            class="button compact"
-            [class.selected]="view() === 'table'"
-            [attr.aria-pressed]="view() === 'table'"
-            (click)="view.set('table')"
-          >
-            Таблица</button
-          ><button
-            class="button compact"
-            [class.selected]="view() === 'cards'"
-            [attr.aria-pressed]="view() === 'cards'"
-            (click)="view.set('cards')"
-          >
-            Карточки
-          </button>
-        </div>
+        <div appViewSwitch class="view-switch" role="group" aria-label="Вид архива"
+      [view]="view()" (viewChange)="view.set($event)" [textButtons]="true"></div>
       </div>
       @if (loading()) {
         <div class="empty" role="status">Загрузка архива…</div>
@@ -160,7 +146,7 @@ export class LotsPage {
   readonly fuel = signal('');
   readonly status = signal('');
   readonly sort = signal('date');
-  readonly view = signal('table');
+  readonly view = signal<'table' | 'cards'>('table');
   readonly filtered = computed(() => {
     const query = this.search().trim().toLocaleLowerCase('ru');
     return this.items()
