@@ -13,24 +13,12 @@ import { Assessment, assessmentLabels } from '../core/assessment';
       aria-label="Результат расчёта"
     >
       <div>
-        <p class="eyebrow">Оценка партии {{ r.lotNumber }}</p>
+        <h2>Результат: {{ r.lotNumber }}</h2>
         <div class="score-value">
           {{ r.score === null ? '—' : (r.score | number: '1.2-3') }}<span> / 10</span>
         </div>
         <span class="badge" [class]="'badge ' + r.status">{{ labels[r.status] }}</span>
       </div>
-      <p class="result-explanation">
-        @if (r.missingCount) {
-          Не заполнено показателей: {{ r.missingCount }}. Итоговый балл появится после ввода всех
-          измерений.
-        } @else if (r.violationCount) {
-          Нарушений: {{ r.violationCount }}. Партия исключена из сравнения независимо от общего
-          балла.
-        } @else {
-          Все шесть показателей в пределах допуска. Партию можно сравнивать с другими партиями этой
-          марки.
-        }
-      </p>
     </section>
     <div class="table-scroll">
       <table class="assessment-results">
@@ -56,8 +44,6 @@ import { Assessment, assessmentLabels } from '../core/assessment';
                     Отклонение {{ i.deviation | number: '1.0-3' }} {{ i.rule.unit }}
                   } @else if (i.status === 'Missing') {
                     Нет измерения
-                  } @else {
-                    В пределах допуска
                   }
                 </small>
               </td>
@@ -72,9 +58,6 @@ import { Assessment, assessmentLabels } from '../core/assessment';
                 <strong>{{
                   i.contribution === null ? '—' : (i.contribution | number: '1.2-3')
                 }}</strong>
-                <div class="contribution-track" aria-hidden="true">
-                  <span [style.width.%]="(i.contribution ?? 0) * 20"></span>
-                </div>
               </td>
             </tr>
           }

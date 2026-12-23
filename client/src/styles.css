@@ -1,14 +1,14 @@
 :root {
   font-family: 'Segoe UI', Arial, sans-serif;
-  color: #202b27;
-  background: #f6f7f6;
+  color: #151515;
+  background: #f5f7fa;
   font-size: 18px;
   font-weight: 500;
   line-height: 1.5;
   font-synthesis: none;
-  --accent: #245b48;
-  --border: #e0e5e2;
-  --muted: #53665b;
+  --accent: #225bb5;
+  --border: #dce3ed;
+  --muted: #34445b;
   --danger: #a93838;
 }
 * {
@@ -39,7 +39,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #34795f;
+  outline: 2px solid #225bb5;
   outline-offset: 3px;
 }
 input,
@@ -47,14 +47,14 @@ select,
 textarea {
   color: inherit;
   background: #fff;
-  border: 1px solid #d5ddd8;
+  border: 1px solid #cbd5e3;
   border-radius: 6px;
   min-height: 50px;
   padding: 11px 14px;
   max-width: 100%;
 }
 input::placeholder {
-  color: #8a948e;
+  color: #657389;
 }
 textarea {
   resize: vertical;
@@ -94,7 +94,7 @@ main,
   padding-right: 32px;
 }
 .header-inner {
-  min-height: 92px;
+  min-height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -129,8 +129,8 @@ main,
 }
 .menu a {
   position: relative;
-  padding: 16px 0 18px;
-  color: #53665b;
+  padding: 11px 0 13px;
+  color: #34445b;
   font-size: 19px;
   font-weight: 700;
   white-space: nowrap;
@@ -150,8 +150,8 @@ main,
 }
 main {
   flex: 1;
-  padding-top: 36px;
-  padding-bottom: 48px;
+  padding-top: 22px;
+  padding-bottom: 28px;
 }
 main:focus {
   outline: none;
@@ -159,7 +159,7 @@ main:focus {
 .site-footer {
   padding-top: 20px;
   padding-bottom: 24px;
-  color: #53665b;
+  color: #34445b;
   font-size: 16px;
   font-weight: 600;
   border-top: 1px solid var(--border);
@@ -179,8 +179,8 @@ main:focus {
 .count {
   font-size: 16px;
   font-weight: 700;
-  background: #e8ede9;
-  color: #657369;
+  background: #e9eff8;
+  color: #394c66;
   min-width: 25px;
   padding: 2px 8px;
   border-radius: 5px;
@@ -193,16 +193,16 @@ main:focus {
   gap: 8px;
   min-height: 50px;
   padding: 11px 19px;
-  border: 1px solid #d6ddd8;
+  border: 1px solid #cbd5e3;
   border-radius: 6px;
   background: #fff;
-  color: #35433b;
+  color: #17243a;
   font-weight: 700;
   white-space: nowrap;
   line-height: 1.5;
 }
 .button:hover {
-  background: #f2f5f3;
+  background: #eef4fc;
 }
 .button.primary {
   color: #fff;
@@ -210,7 +210,7 @@ main:focus {
   border-color: var(--accent);
 }
 .button.primary:hover {
-  background: #1b4939;
+  background: #194991;
 }
 .button.destructive {
   background: var(--danger);
@@ -232,7 +232,7 @@ main:focus {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 22px;
+  padding: 14px;
   flex-wrap: wrap;
   border-bottom: 1px solid var(--border);
 }
@@ -250,13 +250,13 @@ main:focus {
 .search app-icon {
   position: absolute;
   left: 12px;
-  color: #909b94;
+  color: #65758a;
 }
 .search input {
   padding-left: 46px;
   width: 100%;
   border-color: var(--border);
-  background: #fafbfa;
+  background: #f7f9fc;
 }
 .view-switch {
   display: flex;
@@ -273,18 +273,18 @@ main:focus {
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: #53665b;
+  color: #34445b;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 .icon-button:hover {
-  background: #f0f3f1;
-  color: #334c3d;
+  background: #edf2fa;
+  color: #214a8c;
 }
 .icon-button.selected {
-  background: #edf3ef;
+  background: #e4edfc;
   color: var(--accent);
 }
 .icon-button.danger:hover {
@@ -304,34 +304,34 @@ table {
   text-align: left;
 }
 th {
-  background: #fafbfa;
-  color: #465c4f;
+  background: #f7f9fc;
+  color: #233754;
   font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
 }
 th,
 td {
-  padding: 17px 18px;
-  border-bottom: 1px solid #edf0ed;
+  padding: 11px 16px;
+  border-bottom: 1px solid #e6ebf2;
 }
 tbody tr:last-child td {
   border-bottom: 0;
 }
 td {
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 650;
   vertical-align: middle;
   min-width: 55px;
   max-width: 390px;
   overflow-wrap: anywhere;
 }
 tbody tr:hover {
-  background: #fcfdfc;
+  background: #f8faff;
 }
 .number {
   font-variant-numeric: tabular-nums;
-  color: #586c60;
+  color: #43546c;
 }
 .sort-button {
   border: 0;
@@ -355,41 +355,14 @@ tbody tr:hover {
   justify-content: flex-end;
   gap: 3px;
 }
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  line-height: 1.4;
-  padding: 6px 10px;
-  border-radius: 5px;
-  font-size: 15px;
-  font-weight: 700;
-  white-space: normal;
-}
-.badge:before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: currentColor;
-}
-.Passed {
-  color: #397457;
-  background: #edf5ee;
-}
-.Failed {
-  color: #a65145;
-  background: #fcf0ed;
-}
-.NotRecorded {
-  color: #59635b;
-  background: #f0f1ef;
-}
+.badge { font-size: 17px; font-weight: 700; }
+.Passed { color: #225bb5; }
+.Failed { color: #ad3030; }
+.NotRecorded, .Incomplete { color: #555; }
 .empty {
   padding: 72px 24px;
   text-align: center;
-  color: #839086;
+  color: #53647b;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -397,7 +370,7 @@ tbody tr:hover {
   gap: 20px;
 }
 .empty h1 {
-  color: #35453b;
+  color: #182439;
 }
 .error-state {
   padding: 40px 24px;
@@ -412,7 +385,7 @@ tbody tr:hover {
   grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 20px;
   padding: 22px;
-  background: #fafbf9;
+  background: #f7f9fc;
 }
 .record-card {
   border: 1px solid var(--border);
@@ -429,7 +402,7 @@ tbody tr:hover {
 .record-id {
   font-size: 16px;
   font-weight: 650;
-  color: #53665b;
+  color: #34445b;
 }
 dl {
   margin: 0;
@@ -437,7 +410,7 @@ dl {
 dt {
   font-size: 15px;
   font-weight: 650;
-  color: #53665b;
+  color: #34445b;
 }
 dd {
   margin: 5px 0 0;
@@ -455,7 +428,7 @@ dl > div + div {
   padding: 14px 22px;
   font-size: 16px;
   border-bottom: 1px solid var(--border);
-  color: #6b786f;
+  color: #43546c;
 }
 .card-sort select,
 .card-sort .button {
@@ -479,7 +452,7 @@ dl > div + div {
   font-weight: 700;
 }
 .field label span {
-  color: #8b978f;
+  color: #677487;
 }
 .field-error,
 .error-message {
@@ -510,7 +483,7 @@ dl > div + div {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #53665b;
+  color: #34445b;
   font-size: 17px;
   font-weight: 650;
   margin-bottom: 20px;
@@ -519,7 +492,7 @@ dl > div + div {
   display: grid;
   grid-template-columns: 195px 1fr;
   gap: 24px;
-  border-bottom: 1px solid #edf0ed;
+  border-bottom: 1px solid #e6ebf2;
   padding-bottom: 14px;
 }
 .detail-list > div:last-child {
@@ -745,14 +718,6 @@ app-not-found {
 }
 
 /* Passport assessment workspace */
-.eyebrow {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 750;
-  letter-spacing: 1.3px;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-}
 .hint {
   color: var(--muted);
   font-size: 15px;
@@ -783,17 +748,6 @@ app-not-found {
 .section-heading h2 {
   font-size: 23px;
 }
-.step-index {
-  font-size: 14px;
-  font-weight: 750;
-  color: var(--accent);
-  border: 1px solid #bfd0c6;
-  width: 35px;
-  height: 35px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-}
 .lot-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -822,13 +776,6 @@ app-not-found {
   font-weight: 650;
 }
 .measurement-grid small,
-.weight-row small {
-  display: block;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
-  margin-top: 3px;
-}
 .measurement-grid input {
   width: 100%;
   min-width: 0;
@@ -843,40 +790,6 @@ app-not-found {
 .input-panel > .hint {
   margin-top: 14px;
 }
-.weight-settings {
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  padding: 19px 0;
-  margin-top: 24px;
-}
-.weight-settings summary {
-  cursor: pointer;
-  font-size: 17px;
-  font-weight: 700;
-}
-.weight-settings > p {
-  margin: 14px 0;
-}
-.weight-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 9px 0;
-  font-size: 16px;
-}
-.weight-row input {
-  width: 105px;
-}
-.weight-total {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 15px;
-  flex-wrap: wrap;
-  font-size: 15px;
-}
 .comment-field {
   margin-top: 24px;
   font-size: 16px;
@@ -884,70 +797,12 @@ app-not-found {
 .comment-field textarea {
   min-height: 80px;
 }
-.assessment-aside {
-  display: grid;
-  gap: 25px;
-}
-.help-panel {
-  padding: 27px;
-  background: #eaf0eb;
-  border-color: #d1ded4;
-}
-.help-panel h2 {
-  font-size: 28px;
-  line-height: 1.25;
-  letter-spacing: -0.4px;
-  margin-bottom: 22px;
-}
-.help-panel > p:not(.eyebrow) {
-  font-size: 16px;
-  line-height: 1.6;
-}
-.formula {
-  background: #fff9;
-  padding: 16px 10px;
-  margin: 20px -6px 12px;
-  text-align: center;
-  font-family: Georgia, serif;
-  font-size: 21px;
-  border-radius: 5px;
-  white-space: nowrap;
-}
-.formula.secondary {
-  font-size: 23px;
-}
-.example-panel {
-  padding: 0 3px;
-}
-.example-panel button {
-  width: 100%;
-  display: block;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  padding: 15px 0;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-}
-.example-panel button:hover strong {
-  color: var(--accent);
-  text-decoration: underline;
-}
-.example-panel button strong {
-  font-size: 19px;
-}
-.example-panel button span {
-  display: block;
-  font-size: 14px;
-  color: var(--muted);
-  margin-top: 3px;
-}
 .calculated-panel {
   margin-top: 28px;
 }
 .result-summary {
   padding: 32px;
-  background: #f2f6f2;
+  background: #fff;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -955,7 +810,7 @@ app-not-found {
   border-bottom: 1px solid var(--border);
 }
 .result-summary.has-violations {
-  background: #fcf3ef;
+  background: #fff;
 }
 .score-value {
   font-size: 62px;
@@ -971,15 +826,7 @@ app-not-found {
   font-weight: 500;
   color: var(--muted);
 }
-.result-explanation {
-  max-width: 430px;
-  font-size: 17px;
-  font-weight: 500;
-}
-.badge.Incomplete {
-  background: #fff2d4;
-  color: #7b5a16;
-}
+.badge.Incomplete { color: #555; }
 .row-note {
   display: block;
   font-size: 13px;
@@ -992,19 +839,6 @@ app-not-found {
 }
 .violation-row .row-note {
   color: var(--danger);
-}
-.contribution-track {
-  background: #e8eee9;
-  width: 90px;
-  height: 4px;
-  margin-top: 7px;
-  border-radius: 2px;
-  overflow: hidden;
-}
-.contribution-track span {
-  display: block;
-  height: 100%;
-  background: #61856c;
 }
 .result-actions {
   display: flex;
@@ -1027,14 +861,11 @@ app-not-found {
   border-color: transparent;
   color: var(--danger);
 }
-.archive-note {
-  margin-top: 18px;
-}
 .lot-link {
   font-size: 20px;
   font-weight: 750;
   text-decoration: underline;
-  text-decoration-color: #adbdaf;
+  text-decoration-color: #abc3e8;
   text-underline-offset: 4px;
 }
 .archive-score {
@@ -1043,16 +874,10 @@ app-not-found {
   font-variant-numeric: tabular-nums;
 }
 .lot-card:hover {
-  border-color: #8ea496;
+  border-color: #225bb5;
 }
 .lot-card .badge {
   margin: 20px 0 12px;
-}
-.comparison-intro {
-  max-width: 740px;
-  margin-bottom: 26px;
-  color: var(--muted);
-  font-weight: 500;
 }
 .inline-label {
   display: flex;
@@ -1078,12 +903,12 @@ app-not-found {
   color: var(--accent);
 }
 .rank-number {
-  color: #7c8e81;
+  color: #34445b;
   font-size: 23px;
   font-weight: 650;
 }
 .ranking-track {
-  background: #edf1ec;
+  background: #e6edf8;
   height: 12px;
   border-radius: 2px;
   overflow: hidden;
@@ -1091,7 +916,7 @@ app-not-found {
 .ranking-track span {
   display: block;
   height: 100%;
-  background: #739379;
+  background: #225bb5;
 }
 .ranking-row:first-child .ranking-track span {
   background: var(--accent);
@@ -1105,28 +930,6 @@ app-not-found {
   font-size: 14px;
   color: var(--muted);
   font-weight: 500;
-}
-.comparison-weights {
-  background: #fafbf9;
-  padding: 25px 30px;
-  border-top: 1px solid var(--border);
-}
-.comparison-weights > div {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px 25px;
-  margin-top: 20px;
-}
-.comparison-weights span {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
-  color: var(--muted);
-}
-.comparison-weights strong {
-  font-size: 18px;
-  color: #35483b;
 }
 .site-footer {
   display: flex;
@@ -1306,3 +1109,27 @@ app-comparison {
     font-size: 15px;
   }
 }
+
+/* Compact white-and-blue assessment UI */
+h1 { color: #151515; }
+.assessment-layout { display: block; max-width: 1120px; }
+.input-panel { padding: 20px 24px; }
+.lot-fields { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 16px; margin-bottom: 8px; }
+.lot-fields .full-span { grid-column: auto; }
+.lot-fields .field { margin-bottom: 12px; font-weight: 700; }
+.section-heading { margin-bottom: 12px; }
+.measurement-grid { grid-template-columns: minmax(0,1fr) 180px 110px; gap: 14px; padding: 6px 0; }
+.measurement-heading { font-size: 16px; }
+.measurement-grid label { font-size: 18px; font-weight: 700; }
+.measurement-grid small { display: inline; margin-left: 8px; }
+.comment-field { margin-top: 12px; margin-bottom: 12px; }
+.comment-field textarea { min-height: 62px; }
+.calculated-panel { max-width: 1120px; margin-top: 20px; }
+.result-summary { padding: 18px 24px; background: white; }
+.score-value { font-size: 42px; margin-bottom: 4px; }
+.violation-row td { background: white; }
+.result-actions { padding: 14px 24px; justify-content: flex-end; }
+.view-switch .selected { color: var(--accent); background: #e4edfc; border-color: #a8c3ef; }
+.ranking-row { padding: 16px 0; }
+@media(max-width:800px){.lot-fields{grid-template-columns:1fr 1fr}.lot-fields .full-span{grid-column:1/-1}.measurement-grid{grid-template-columns:minmax(0,1fr) 130px 65px;gap:10px}}
+@media(max-width:540px){.input-panel{padding:16px}.lot-fields{grid-template-columns:1fr}.measurement-grid{grid-template-columns:minmax(0,1fr) 100px 48px;gap:8px}.measurement-grid label{font-size:15px}.measurement-grid small{display:block;margin-left:0;font-size:12px}.measurement-heading{font-size:12px}.result-summary{padding:16px}.score-value{font-size:36px}}

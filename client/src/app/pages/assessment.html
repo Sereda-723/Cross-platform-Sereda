@@ -1,9 +1,7 @@
 <div class="page-heading">
   <div>
-    <p class="eyebrow">Лаборатория качества</p>
     <h1>Расчёт по паспорту</h1>
   </div>
-  <a class="button" routerLink="/lots">Архив партий →</a>
 </div>
 @if (error()) {
   <p class="error-message" role="alert">{{ error() }}</p>
@@ -18,7 +16,6 @@
       <div class="assessment-layout">
         <section class="workspace input-panel">
           <div class="section-heading">
-            <span class="step-index">01</span>
             <h2>Данные партии</h2>
           </div>
           <div class="lot-fields">
@@ -52,7 +49,6 @@
             /></label>
           </div>
           <div class="section-heading">
-            <span class="step-index">02</span>
             <h2>Результаты испытаний</h2>
           </div>
           <div class="measurement-grid measurement-heading">
@@ -77,38 +73,6 @@
               <span class="limit-label">{{ i.direction === 'min' ? '≥' : '≤' }} {{ i.limit }}</span>
             </div>
           }
-          <p class="hint">
-            Отсутствующее измерение оставьте пустым. Ноль считается измеренным значением.
-          </p>
-          <details class="weight-settings">
-            <summary>Веса и целевые значения</summary>
-            <p class="hint">{{ profile()!.note }} Сервер нормирует веса на их сумму.</p>
-            @for (i of profile()!.indicators; track i.code) {
-              <div class="weight-row">
-                <label [for]="'weight-' + i.code"
-                  >{{ i.name }}<small>Цель: {{ i.target }} {{ i.unit }}</small></label
-                >
-                <input
-                  [id]="'weight-' + i.code"
-                  [name]="'weight-' + i.code"
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="any"
-                  required
-                  [ngModel]="weights()[i.code]"
-                  (ngModelChange)="weight(i.code, $event)"
-                  aria-label="{{ 'Вес: ' + i.name }}"
-                />
-              </div>
-            }
-            <div class="weight-total">
-              <span>Сумма весов: {{ weightTotal() }}</span
-              ><button class="button compact" type="button" (click)="resetWeights()">
-                Сбросить веса
-              </button>
-            </div>
-          </details>
           <label class="field comment-field"
             >Комментарий<textarea
               name="comment"
@@ -123,29 +87,6 @@
             {{ busy() ? 'Обработка…' : 'Рассчитать оценку' }}
           </button>
         </section>
-        <aside class="assessment-aside">
-          <section class="workspace help-panel">
-            <p class="eyebrow">Модель оценки</p>
-            <h2>От измерений<br />к общему баллу</h2>
-            <p>На пределе допуска показатель получает 0 баллов, на целевом значении 10.</p>
-            <div class="formula">q = 10 × (x − b) / (t − b)</div>
-            <p class="hint">x — измерение, b — предел, t — цель. Балл ограничен диапазоном 0–10.</p>
-            <div class="formula secondary">Q = Σ(q × вес)</div>
-            <p>Нарушение хотя бы одного предела исключает партию из сравнения.</p>
-          </section>
-          <section class="example-panel">
-            <p class="eyebrow">Попробовать на примере</p>
-            <button type="button" (click)="example('good')">
-              <strong>B-104</strong><span>Бензин · 9,70 балла →</span>
-            </button>
-            <button type="button" (click)="example('failed')">
-              <strong>B-105</strong><span>Бензин · превышение серы →</span>
-            </button>
-            <button type="button" (click)="example('missing')">
-              <strong>D-206</strong><span>Дизель · неполный паспорт →</span>
-            </button>
-          </section>
-        </aside>
       </div>
     </fieldset>
   </form>
@@ -157,16 +98,13 @@
       aria-label="Предварительная оценка"
     >
       <app-assessment-result [result]="r" />
-      <div class="result-actions">
-        <p class="hint">Предварительный расчёт. Данные ещё не сохранены.</p>
-        @if (auth.isAdmin()) {
+      @if (auth.isAdmin()) {
+        <div class="result-actions">
           <button class="button primary" (click)="save()" [disabled]="busy()">
             Сохранить проверку
           </button>
-        } @else {
-          <p class="hint">Сохранение доступно администратору.</p>
-        }
-      </div>
+        </div>
+      }
     </section>
   }
 }
