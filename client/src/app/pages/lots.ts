@@ -2,10 +2,9 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Assessment, AssessmentApi, assessmentLabels } from '../core/assessment';
+import { Assessment, AssessmentApi, assessmentLabels, downloadFile } from '../core/assessment';
 import { ViewSwitch } from '../shared/view-switch';
-import { errorText } from '../core/api';
+import { runRequest } from '../core/api';
 
 @Component({
   selector: 'app-lots',
@@ -171,31 +170,12 @@ export class LotsPage {
       return '"' + text.replaceAll('"', '""') + '"';
     };
     const rows = [['Партия', 'Марка', 'Поставщик', 'Дата', 'Оценка', 'Результат'], ...this.filtered().map(r => [r.lotNumber, r.fuelName, r.supplier, r.createdAtUtc, r.score === null ? '' : String(r.score).replace('.', ','), this.labels[r.status]])];
-    const url = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(row => row.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'fuel-archive.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadFile(new Blob(['\uFEFF' + rows.map(row => row.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), 'fuel-archive.csv');
   }
   constructor() {
     this.load();
   }
   load() {
-    this.loading.set(true);
-    this.error.set('');
-    this.api
-      .list()
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe({
-        next: (rows) => {
-          this.items.set(rows);
-          this.loading.set(false);
-        },
-        error: (e) => {
-          this.error.set(errorText(e));
-          this.loading.set(false);
-        },
-      });
+    runRequest(this.api.list(), this.destroy, this.loading, this.error, rows => this.items.set(rows));
   }
 }

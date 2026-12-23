@@ -1,5 +1,7 @@
-import { inject, Injectable } from '@angular/core';
+import { DestroyRef, inject, Injectable, WritableSignal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable } from 'rxjs';
 import { CheckReport, EntityMap, Resource, StationSummary } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -43,4 +45,15 @@ export function errorText(error: unknown): string {
   if (error.status === 409) return 'Сначала удалите связанные проверки.';
   if (error.status === 400) return 'Проверьте заполненные поля.';
   return 'Не удалось выполнить запрос.';
+}
+
+// Shared lifecycle for one-shot HTTP requests (not route-driven streams).
+export function runRequest<T>(request: Observable<T>, destroy: DestroyRef,
+  busy: WritableSignal<boolean>, error: WritableSignal<string>, next: (value: T) => void) {
+  busy.set(true);
+  error.set('');
+  request.pipe(takeUntilDestroyed(destroy)).subscribe({
+    next: value => { busy.set(false); next(value); },
+    error: e => { error.set(errorText(e)); busy.set(false); },
+  });
 }

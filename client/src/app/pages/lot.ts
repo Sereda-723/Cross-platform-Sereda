@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { Assessment, AssessmentApi, downloadReport } from '../core/assessment';
 import { Auth } from '../core/auth';
-import { errorText } from '../core/api';
+import { errorText, runRequest } from '../core/api';
 import { AssessmentResult } from '../shared/assessment-result';
 
 @Component({
@@ -103,21 +103,8 @@ export class LotPage {
   export(format: 'csv') {
     if (this.busy()) return;
     const id = this.item()!.id!;
-    this.busy.set(true);
-    this.error.set('');
-    this.api
-      .export(id, format)
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe({
-        next: (blob) => {
-          downloadReport(blob, id, format);
-          this.busy.set(false);
-        },
-        error: (e) => {
-          this.error.set(errorText(e));
-          this.busy.set(false);
-        },
-      });
+    runRequest(this.api.export(id, format), this.destroy, this.busy, this.error,
+      blob => downloadReport(blob, id, format));
   }
   askDelete() {
     this.deleteError.set('');
@@ -128,20 +115,9 @@ export class LotPage {
   }
   remove() {
     if (this.busy()) return;
-    this.busy.set(true);
-    this.api
-      .remove(this.item()!.id!)
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe({
-        next: () => {
-          this.busy.set(false);
-          this.dialog().nativeElement.close();
-          void this.router.navigate(['/lots']);
-        },
-        error: (e) => {
-          this.busy.set(false);
-          this.deleteError.set(errorText(e));
-        },
-      });
+    runRequest(this.api.remove(this.item()!.id!), this.destroy, this.busy, this.deleteError, () => {
+      this.dialog().nativeElement.close();
+      void this.router.navigate(['/lots']);
+    });
   }
 }

@@ -11,10 +11,9 @@ import {
 } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Assessment, AssessmentApi, AssessmentRequest, FuelRule } from '../core/assessment';
 import { Auth } from '../core/auth';
-import { errorText } from '../core/api';
+import { runRequest } from '../core/api';
 import { pairwiseWeights, saatyScale } from '../core/weights';
 import { AssessmentResult } from '../shared/assessment-result';
 
@@ -57,24 +56,12 @@ export class AssessmentPage {
     this.load();
   }
   load() {
-    this.loading.set(true);
-    this.error.set('');
-    this.api
-      .rules()
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe({
-        next: (rules) => {
-          this.rules.set(rules);
-          this.selectFuel(rules[0]?.code ?? '');
-          this.loading.set(false);
-          const copy = Number(this.route.snapshot.queryParamMap.get('copy'));
-          if (copy > 0) this.copy(copy);
-        },
-        error: (e) => {
-          this.loading.set(false);
-          this.error.set(errorText(e));
-        },
-      });
+    runRequest(this.api.rules(), this.destroy, this.loading, this.error, rules => {
+      this.rules.set(rules);
+      this.selectFuel(rules[0]?.code ?? '');
+      const copy = Number(this.route.snapshot.queryParamMap.get('copy'));
+      if (copy > 0) this.copy(copy);
+    });
   }
   selectFuel(code: string) {
     const rule = this.rules().find((r) => r.code === code) ?? null;
@@ -148,76 +135,35 @@ export class AssessmentPage {
   }
   calculate(form: NgForm) {
     if (this.busy()) return;
-    if (
-      form.invalid ||
-      !this.lotNumber.trim()
-    ) {
+    if (form.invalid || !this.lotNumber.trim()) {
       form.control.markAllAsTouched();
       this.error.set('Укажите номер партии и проверьте измерения.');
       return;
     }
-    this.busy.set(true);
-    this.error.set('');
     this.result.set(null);
-    this.api
-      .preview(this.body())
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe({
-        next: (r) => {
-          this.result.set(r);
-          this.busy.set(false);
-          afterNextRender(
-            () => {
-              const panel = this.resultPanel()?.nativeElement;
-              panel?.scrollIntoView({ block: 'start' });
-              panel?.focus({ preventScroll: true });
-            },
-            { injector: this.injector },
-          );
-        },
-        error: (e) => {
-          this.error.set(errorText(e));
-          this.busy.set(false);
-        },
-      });
+    runRequest(this.api.preview(this.body()), this.destroy, this.busy, this.error, r => {
+      this.result.set(r);
+      afterNextRender(() => {
+        const panel = this.resultPanel()?.nativeElement;
+        panel?.scrollIntoView({ block: 'start' });
+        panel?.focus({ preventScroll: true });
+      }, { injector: this.injector });
+    });
   }
   save() {
     if (this.busy() || !this.result() || !this.auth.isAdmin()) return;
-    this.busy.set(true);
-    this.error.set('');
-    this.api
-      .save(this.body())
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe({
-        next: (r) => {
-          this.busy.set(false);
-          void this.router.navigate(['/lots', r.id]);
-        },
-        error: (e) => {
-          this.error.set(errorText(e));
-          this.busy.set(false);
-        },
-      });
+    runRequest(this.api.save(this.body()), this.destroy, this.busy, this.error, r => {
+      void this.router.navigate(['/lots', r.id]);
+    });
   }
   private copy(id: number) {
-    this.busy.set(true);
-    this.api
-      .get(id)
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe({
-        next: (r) => {
-          this.selectFuel(r.fuelCode);
-          this.lotNumber = r.lotNumber;
-          this.supplier = r.supplier ?? '';
-          this.comment = r.comment ?? '';
-          this.measurements = Object.fromEntries(r.indicators.map((i) => [i.rule.code, i.value]));
-          this.weights.set(Object.fromEntries(r.indicators.map(i => [i.rule.code, i.weight * 100])));
-          this.busy.set(false);
-        },
-        error: (e) => {
-          this.error.set(errorText(e));
-          this.busy.set(false);
-        },
-      });
+    runRequest(this.api.get(id), this.destroy, this.busy, this.error, r => {
+      this.selectFuel(r.fuelCode);
+      this.lotNumber = r.lotNumber;
+      this.supplier = r.supplier ?? '';
+      this.comment = r.comment ?? '';
+      this.measurements = Object.fromEntries(r.indicators.map(i => [i.rule.code, i.value]));
+      this.weights.set(Object.fromEntries(r.indicators.map(i => [i.rule.code, i.weight * 100])));
+    });
   }
 }
