@@ -91,7 +91,7 @@ import { errorText } from '../core/api';
                 }}</span>
               </div>
               <p>{{ r.fuelName }}</p>
-              <p class="hint">{{ r.supplier || 'Поставщик не указан' }}</p>
+              @if (r.supplier) { <p class="hint">{{ r.supplier }}</p> }
               <span [class]="'badge ' + r.status">{{ labels[r.status] }}</span>
               <p class="hint">{{ r.createdAtUtc | date: 'dd.MM.yyyy HH:mm' }}</p>
             </a>
@@ -123,7 +123,7 @@ import { errorText } from '../core/api';
                     >
                   </td>
                   <td>
-                    {{ r.fuelName }}<small class="row-note">{{ r.supplier }}</small>
+                    {{ r.fuelName }} @if (r.supplier) { <small class="row-note">{{ r.supplier }}</small> }
                   </td>
                   <td>{{ r.createdAtUtc | date: 'dd.MM.yyyy HH:mm' }}</td>
                   <td class="archive-score">

@@ -218,3 +218,16 @@ test('скриншоты упрощённого интерфейса', async ({ 
   await expect(page.locator('.ranking-row').first()).toContainText('B-104');
   await page.screenshot({ path: 'test-results/screenshots/06-comparison.png', fullPage: true });
 });
+
+
+test('попарные сравнения применяют согласованные веса', async ({ page }) => {
+  await enter(page);
+  await fillSample(page);
+  await page.getByRole('button', { name: 'Настроить веса' }).click();
+  await page.getByRole('button', { name: 'Попарные сравнения' }).click();
+  await expect(page.locator('.pair-line')).toHaveCount(15);
+  await expect(page.locator('.consistency')).toContainText('0.000');
+  await page.getByRole('button', { name: 'Применить веса' }).click();
+  await page.getByRole('button', { name: 'Рассчитать оценку' }).click();
+  await expect(page.locator('.score-value')).toContainText('9,667');
+});

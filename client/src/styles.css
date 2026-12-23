@@ -791,3 +791,15 @@ app-assessment, app-assessment-result, app-lots, app-lot, app-comparison { displ
   .export-actions { width: 100%; }
   .export-actions .button { flex: 1; font-size: 15px; }
 }
+
+.assessment-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+.assessment-buttons .primary { flex: 1; }
+.weights-dialog { max-width: 860px; max-height: 90dvh; overflow: auto; }
+.weight-mode { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+.weight-mode .selected { color: var(--accent); border-color: var(--accent); background: #e4edfc; }
+.weight-line, .pair-line { display: grid; grid-template-columns: minmax(0,1fr) 110px; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.weight-line input { width: 100%; min-width: 0; }
+.pair-line { grid-template-columns: minmax(0,1fr) 85px minmax(0,1fr); font-size: 16px; }
+.pair-line select { width: 100%; padding: 8px; }
+.consistency { margin-top: 14px; }
+@media (max-width: 540px) { .pair-line { font-size: 13px; grid-template-columns: minmax(0,1fr) 70px minmax(0,1fr); gap: 6px; } }

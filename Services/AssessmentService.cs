@@ -61,7 +61,17 @@ public class AssessmentService(FuelQualitySeredaContext db, AssessmentCalculator
     private AssessmentResponse Read(FuelAssessment row)
     {
         if (row.RuleVersion != "coursework-v1") throw new InvalidOperationException("Неизвестная версия правил расчёта.");
-        return calculator.Calculate(JsonSerializer.Deserialize<AssessmentRequest>(row.RequestJson)!)
-            with { Id = row.Id, CreatedAtUtc = DateTime.SpecifyKind(row.CreatedAtUtc, DateTimeKind.Utc) };
+        var request = JsonSerializer.Deserialize<AssessmentRequest>(row.RequestJson)!;
+        var result = calculator.Calculate(request);
+        // Hide legacy seed labels without changing real supplier names or stored measurements.
+        var oldSeedLabel = (request.LotNumber, request.Supplier) switch
+        {
+            ("B-104" or "B-105", "Пример из курсовой") => true,
+            ("B-113", "Условный пример из курсовой") => true,
+            ("D-205", "Учебный пример") => true,
+            ("D-206", "Учебный пример: неполный паспорт") => true,
+            _ => false
+        };
+        return result with { Id = row.Id, CreatedAtUtc = DateTime.SpecifyKind(row.CreatedAtUtc, DateTimeKind.Utc), Supplier = oldSeedLabel ? null : result.Supplier };
     }
 }

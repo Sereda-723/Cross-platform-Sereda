@@ -83,9 +83,12 @@
               placeholder="Примечание к проверке"
             ></textarea>
           </label>
-          <button class="button primary full-width" type="submit">
+          <div class="assessment-buttons">
+          <button class="button" type="button" (click)="openWeights()">Настроить веса</button>
+          <button class="button primary" type="submit">
             {{ busy() ? 'Обработка…' : 'Рассчитать оценку' }}
           </button>
+          </div>
         </section>
       </div>
     </fieldset>
@@ -108,3 +111,29 @@
     </section>
   }
 }
+
+<dialog #weightsDialog class="weights-dialog" aria-labelledby="weights-title">
+  <h2 id="weights-title">Настройка весов</h2>
+  <div class="weight-mode">
+    <button class="button" [class.selected]="mode() === 'manual'" type="button" (click)="mode.set('manual'); weightError.set('')">Вручную</button>
+    <button class="button" [class.selected]="mode() === 'pairwise'" type="button" (click)="mode.set('pairwise'); weightError.set('')">Попарные сравнения</button>
+  </div>
+  @if (mode() === 'manual') {
+    @for (i of profile()?.indicators ?? []; track i.code) {
+      <label class="weight-line">{{ i.name }}<input type="number" min="0" max="100" step="any" [ngModel]="draft()[i.code]" (ngModelChange)="editWeight(i.code, $event)" /></label>
+    }
+    <button class="button compact" type="button" (click)="standardWeights()">Стандартные веса</button>
+  } @else {
+    <p class="hint">Выберите, насколько первый показатель важнее второго. 1 — равная важность, 9 — максимальная, 1/9 — обратное сравнение.</p>
+    @for (pair of pairs(); track pair.left.code + pair.right.code; let n = $index) {
+      <label class="pair-line"><span>{{ pair.left.name }}</span><select [attr.aria-label]="pair.left.name + ' / ' + pair.right.name" [ngModel]="pairValues()[n]" (ngModelChange)="editPair(n, $event)">
+        @for (option of scale; track option.value) { <option [ngValue]="option.value">{{ option.label }}</option> }
+      </select><span>{{ pair.right.name }}</span></label>
+    }
+    @if (comparison(); as r) {
+      <p class="consistency" [class.Failed]="r.cr > 0.10 + 1e-12">Отношение согласованности: {{ r.cr.toFixed(3) }} (допуск 0,10)</p>
+    }
+  }
+  @if (weightError()) { <p class="error-message" role="alert">{{ weightError() }}</p> }
+  <div class="form-actions"><button class="button" type="button" (click)="weightsDialog.close()">Отмена</button><button class="button primary" type="button" (click)="applyWeights()">Применить веса</button></div>
+</dialog>

@@ -3,6 +3,7 @@ import {
   DestroyRef,
   inject,
   signal,
+  computed,
   afterNextRender,
   ElementRef,
   Injector,
@@ -14,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Assessment, AssessmentApi, AssessmentRequest, FuelRule } from '../core/assessment';
 import { Auth } from '../core/auth';
 import { errorText } from '../core/api';
+import { pairwiseWeights, saatyScale } from '../core/weights';
 import { AssessmentResult } from '../shared/assessment-result';
 
 @Component({
@@ -36,6 +38,17 @@ export class AssessmentPage {
   readonly error = signal('');
   readonly result = signal<Assessment | null>(null);
   readonly weights = signal<Record<string, number>>({});
+  readonly weightsDialog = viewChild.required<ElementRef<HTMLDialogElement>>('weightsDialog');
+  readonly mode = signal<'manual' | 'pairwise'>('manual');
+  readonly draft = signal<Record<string, number>>({});
+  readonly pairValues = signal<number[]>([]);
+  readonly weightError = signal('');
+  readonly scale = saatyScale;
+  readonly pairs = computed(() => {
+    const rows = this.profile()?.indicators ?? [];
+    return rows.flatMap((left, i) => rows.slice(i + 1).map(right => ({ left, right })));
+  });
+  readonly comparison = computed(() => pairwiseWeights(this.profile()?.indicators.length ?? 6, this.pairValues()));
   lotNumber = '';
   supplier = '';
   comment = '';
@@ -75,6 +88,47 @@ export class AssessmentPage {
       Object.fromEntries(this.profile()?.indicators.map((i) => [i.code, i.weight]) ?? []),
     );
     this.changed();
+  }
+
+  openWeights() {
+    this.mode.set('manual');
+    this.draft.set({ ...this.weights() });
+    this.pairValues.set(this.pairs().map(() => 1));
+    this.weightError.set('');
+    this.weightsDialog().nativeElement.showModal();
+  }
+  editWeight(code: string, value: number) {
+    this.draft.update(w => ({ ...w, [code]: value }));
+    this.weightError.set('');
+  }
+  editPair(index: number, value: number) {
+    this.pairValues.update(values => values.map((v, i) => i === index ? Number(value) : v));
+    this.weightError.set('');
+  }
+  standardWeights() {
+    this.mode.set('manual');
+    this.draft.set(Object.fromEntries(this.profile()!.indicators.map(i => [i.code, i.weight])));
+    this.weightError.set('');
+  }
+  applyWeights() {
+    const indicators = this.profile()!.indicators;
+    let values = indicators.map(i => this.draft()[i.code]);
+    if (this.mode() === 'pairwise') {
+      const result = this.comparison();
+      if (!result || result.cr > 0.10 + 1e-12) {
+        this.weightError.set('Отношение согласованности выше 0,10. Пересмотрите оценки.');
+        return;
+      }
+      values = result.weights.map(w => w * 100);
+    }
+    if (values.some(v => v === null || !Number.isFinite(v) || v < 0 || v > 100) ||
+        values.reduce((sum, v) => sum + v, 0) <= 0) {
+      this.weightError.set('Укажите веса от 0 до 100. Сумма должна быть больше нуля.');
+      return;
+    }
+    this.weights.set(Object.fromEntries(indicators.map((i, index) => [i.code, values[index]])));
+    this.changed();
+    this.weightsDialog().nativeElement.close();
   }
 
   changed() {
@@ -157,6 +211,7 @@ export class AssessmentPage {
           this.supplier = r.supplier ?? '';
           this.comment = r.comment ?? '';
           this.measurements = Object.fromEntries(r.indicators.map((i) => [i.rule.code, i.value]));
+          this.weights.set(Object.fromEntries(r.indicators.map(i => [i.rule.code, i.weight * 100])));
           this.busy.set(false);
         },
         error: (e) => {
