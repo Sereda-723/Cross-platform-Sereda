@@ -40,22 +40,8 @@ public class QualityCheckService(FuelQualitySeredaContext db)
     {
         var item = new QualityCheck();
 
-        if (!item.RecordResult(
-            request.FuelGradeId,
-            request.GasStationId,
-            request.CheckedAt,
-            request.Result,
-            request.Comment))
-        {
-            return new(ServiceStatus.Invalid,
-                Message: "Проверьте дату и результат. Для Failed укажите причину.");
-        }
-
-        if (!await ReferencesExistAsync(request))
-        {
-            return new(ServiceStatus.Invalid,
-                Message: "Марка топлива или АЗС не найдена.");
-        }
+        var error = await ValidateAsync(item, request);
+        if (error is not null) return error;
 
         db.QualityChecks.Add(item);
         await db.SaveChangesAsync();
@@ -79,22 +65,8 @@ public class QualityCheckService(FuelQualitySeredaContext db)
         if (item is null)
             return new(ServiceStatus.NotFound);
 
-        if (!item.RecordResult(
-            request.FuelGradeId,
-            request.GasStationId,
-            request.CheckedAt,
-            request.Result,
-            request.Comment))
-        {
-            return new(ServiceStatus.Invalid,
-                Message: "Проверьте дату и результат. Для Failed укажите причину.");
-        }
-
-        if (!await ReferencesExistAsync(request))
-        {
-            return new(ServiceStatus.Invalid,
-                Message: "Марка топлива или АЗС не найдена.");
-        }
+        var error = await ValidateAsync(item, request);
+        if (error is not null) return error;
 
         await db.SaveChangesAsync();
 
@@ -112,6 +84,27 @@ public class QualityCheckService(FuelQualitySeredaContext db)
         await db.SaveChangesAsync();
 
         return new(ServiceStatus.Success);
+    }
+
+    private async Task<ServiceResult?> ValidateAsync(QualityCheck item, QualityCheckRequest request)
+    {
+        if (!item.RecordResult(
+            request.FuelGradeId,
+            request.GasStationId,
+            request.CheckedAt,
+            request.Result,
+            request.Comment))
+        {
+            return new(ServiceStatus.Invalid,
+                Message: "Проверьте дату и результат. Для Failed укажите причину.");
+        }
+
+        if (!await ReferencesExistAsync(request))
+        {
+            return new(ServiceStatus.Invalid,
+                Message: "Марка топлива или АЗС не найдена.");
+        }
+        return null;
     }
 
     private async Task<bool> ReferencesExistAsync(

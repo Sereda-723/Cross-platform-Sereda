@@ -80,8 +80,10 @@ app-root {
   flex-direction: column;
   min-height: 100dvh;
 }
-.site-header {
+.site-header, .workspace {
   background: #fff;
+}
+.site-header {
   border-bottom: 1px solid var(--border);
 }
 .header-inner,
@@ -93,29 +95,32 @@ main,
   padding-left: 32px;
   padding-right: 32px;
 }
-.header-inner {
-  min-height: 72px;
+.header-inner, .brand, .account, .page-heading, .title-line, .toolbar, .search, .view-switch, .empty, .error-state, .card-top, .card-sort, .form-actions {
   display: flex;
   align-items: center;
+}
+.header-inner, .page-heading, .card-top {
   justify-content: space-between;
+}
+.header-inner {
+  min-height: 72px;
   gap: 16px;
 }
 .brand {
-  display: flex;
-  align-items: center;
   gap: 12px;
   font-size: 27px;
   font-weight: 750;
   letter-spacing: -0.3px;
 }
+.brand img, .icon-button {
+  flex-shrink: 0;
+}
 .brand img {
   width: 44px;
   height: 44px;
-  flex-shrink: 0;
+
 }
 .account {
-  display: flex;
-  align-items: center;
   gap: 18px;
 }
 .account-name {
@@ -123,16 +128,20 @@ main,
   font-weight: 700;
   color: var(--muted);
 }
-.menu {
+.menu, .row-actions {
   display: flex;
+}
+.menu {
   gap: 32px;
+}
+.field label, .button, .menu a {
+  font-weight: 700;
 }
 .menu a {
   position: relative;
   padding: 11px 0 13px;
   color: #34445b;
   font-size: 20px;
-  font-weight: 700;
   white-space: nowrap;
 }
 .menu a:hover,
@@ -165,15 +174,10 @@ main:focus {
   border-top: 1px solid var(--border);
 }
 .page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 16px;
   margin-bottom: 18px;
 }
 .title-line {
-  display: flex;
-  align-items: center;
   gap: 12px;
 }
 .count {
@@ -186,19 +190,26 @@ main:focus {
   border-radius: 5px;
   text-align: center;
 }
-.button {
+.button, .icon-button, .back-link {
   display: inline-flex;
   align-items: center;
+}
+.button, .icon-button {
   justify-content: center;
+}
+.button, .view-switch {
+  border-radius: 6px;
+}
+.button, .sort-button {
+  white-space: nowrap;
+}
+.button {
   gap: 8px;
   min-height: 50px;
   padding: 11px 19px;
   border: 1px solid #cbd5e3;
-  border-radius: 6px;
   background: #fff;
   color: #17243a;
-  font-weight: 700;
-  white-space: nowrap;
   line-height: 1.5;
 }
 .button:hover {
@@ -223,14 +234,11 @@ main:focus {
   padding: 8px 15px;
 }
 .workspace {
-  background: #fff;
   border: 1px solid var(--border);
   border-radius: 9px;
   overflow: hidden;
 }
 .toolbar {
-  display: flex;
-  align-items: center;
   gap: 12px;
   padding: 14px;
   flex-wrap: wrap;
@@ -241,8 +249,6 @@ main:focus {
   font-size: 17px;
 }
 .search {
-  display: flex;
-  align-items: center;
   position: relative;
   flex: 1;
   min-width: 220px;
@@ -259,12 +265,9 @@ main:focus {
   background: #f7f9fc;
 }
 .view-switch {
-  display: flex;
-  align-items: center;
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 6px;
   margin-left: auto;
 }
 .icon-button {
@@ -274,10 +277,7 @@ main:focus {
   border-radius: 4px;
   background: transparent;
   color: #34445b;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+
 }
 .icon-button:hover {
   background: #edf2fa;
@@ -342,7 +342,7 @@ tbody tr:hover {
   align-items: center;
   gap: 10px;
   text-align: left;
-  white-space: nowrap;
+
 }
 .sort-button span {
   opacity: 0.5;
@@ -351,7 +351,6 @@ tbody tr:hover {
   width: 155px;
 }
 .row-actions {
-  display: flex;
   justify-content: flex-end;
   gap: 3px;
 }
@@ -359,13 +358,13 @@ tbody tr:hover {
 .Passed { color: #225bb5; }
 .Failed { color: #ad3030; }
 .NotRecorded, .Incomplete { color: #555; }
+.empty, .error-state {
+  justify-content: center;
+}
 .empty {
   padding: 72px 24px;
   text-align: center;
   color: #53647b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-direction: column;
   gap: 20px;
 }
@@ -374,9 +373,6 @@ tbody tr:hover {
 }
 .error-state {
   padding: 40px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 16px;
   color: var(--danger);
 }
@@ -394,9 +390,6 @@ tbody tr:hover {
   padding: 24px;
 }
 .card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   margin-bottom: 18px;
 }
 .record-id {
@@ -422,8 +415,6 @@ dl > div + div {
   margin-top: 14px;
 }
 .card-sort {
-  display: flex;
-  align-items: center;
   gap: 10px;
   padding: 14px 22px;
   font-size: 16px;
@@ -449,7 +440,7 @@ dl > div + div {
 }
 .field label {
   font-size: 18px;
-  font-weight: 700;
+
 }
 .field label span {
   color: #677487;
@@ -473,15 +464,11 @@ dl > div + div {
   border-color: #c46159;
 }
 .form-actions {
-  display: flex;
-  align-items: center;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 28px;
 }
 .back-link {
-  display: inline-flex;
-  align-items: center;
   gap: 8px;
   color: #34445b;
   font-size: 17px;
@@ -607,10 +594,12 @@ dialog .error-message {
   }
   .header-inner {
     min-height: 76px;
+    gap: 8px;
   }
   .brand {
     font-size: 20px;
     gap: 8px;
+    min-width: 0;
   }
   .brand img {
     width: 34px;
@@ -619,12 +608,6 @@ dialog .error-message {
   .account-name {
     display: block;
     font-size: 11px;
-  }
-  .header-inner {
-    gap: 8px;
-  }
-  .brand {
-    min-width: 0;
   }
   .brand span {
     overflow-wrap: anywhere;
@@ -635,6 +618,8 @@ dialog .error-message {
   }
   .page-heading {
     flex-wrap: wrap;
+    margin-bottom: 20px;
+    align-items: center;
   }
   .card-sort select {
     max-width: 100%;
@@ -657,10 +642,6 @@ dialog .error-message {
   }
   h1 {
     font-size: 28px;
-  }
-  .page-heading {
-    margin-bottom: 20px;
-    align-items: center;
   }
   .toolbar {
     padding: 12px;
