@@ -22,13 +22,11 @@ import { AssessmentResult } from '../shared/assessment-result';
     @if (item(); as r) {
       <div class="page-heading">
         <div>
-          <p class="eyebrow">{{ r.fuelName }} · Проверка № {{ r.id }}</p>
           <h1>Партия {{ r.lotNumber }}</h1>
-          <p class="hint">{{ r.supplier }} · {{ r.createdAtUtc | date: 'dd.MM.yyyy HH:mm' }}</p>
+          <p>{{ r.fuelName }}</p><p>{{ r.supplier }}</p><p>{{ r.createdAtUtc | date: 'dd.MM.yyyy HH:mm' }}</p>
         </div>
         <div class="export-actions">
-          <button class="button" (click)="export('xml')" [disabled]="busy()">Экспорт XML</button
-          ><button class="button" (click)="export('csv')" [disabled]="busy()">Таблица CSV</button>
+          <button class="button" (click)="export('csv')" [disabled]="busy()">Таблица CSV</button>
         </div>
       </div>
       <section class="workspace">
@@ -102,7 +100,7 @@ export class LotPage {
         this.loading.set(false);
       });
   }
-  export(format: 'xml' | 'csv') {
+  export(format: 'csv') {
     if (this.busy()) return;
     const id = this.item()!.id!;
     this.busy.set(true);

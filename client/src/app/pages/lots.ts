@@ -12,10 +12,9 @@ import { errorText } from '../core/api';
   template: `
     <div class="page-heading">
       <div>
-        <p class="eyebrow">История расчётов</p>
         <h1>Архив партий</h1>
       </div>
-      <a class="button primary" routerLink="/assessment">Новая проверка</a>
+      <div class="export-actions"><button class="button" (click)="exportCsv()" [disabled]="!filtered().length">Выгрузить CSV</button><a class="button primary" routerLink="/assessment">Новая проверка</a></div>
     </div>
     <section class="workspace">
       <div class="toolbar">
@@ -148,9 +147,6 @@ import { errorText } from '../core/api';
         </div>
       }
     </section>
-    <p class="hint archive-note">
-      Всего проверок: {{ items().length }}. Повторные проверки хранятся отдельными записями.
-    </p>
   `,
 })
 export class LotsPage {
@@ -182,6 +178,20 @@ export class LotsPage {
             : b.id! - a.id!,
       );
   });
+  exportCsv() {
+    const cell = (value: unknown) => {
+      let text = String(value ?? '');
+      if (/^\s*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text)) text = "'" + text;
+      return '"' + text.replaceAll('"', '""') + '"';
+    };
+    const rows = [['Партия', 'Марка', 'Поставщик', 'Дата', 'Оценка', 'Результат'], ...this.filtered().map(r => [r.lotNumber, r.fuelName, r.supplier, r.createdAtUtc, r.score === null ? '' : String(r.score).replace('.', ','), this.labels[r.status]])];
+    const url = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(row => row.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'fuel-archive.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   constructor() {
     this.load();
   }

@@ -13,15 +13,10 @@ import { errorText } from '../core/api';
   template: `
     <div class="page-heading">
       <div>
-        <p class="eyebrow">Одна марка · Общие веса</p>
         <h1>Сравнение партий</h1>
       </div>
       <a class="button" routerLink="/assessment">Новый расчёт</a>
     </div>
-    <p class="comparison-intro">
-      Последняя проверка каждой партии. В сравнении участвуют партии с полными измерениями без
-      нарушений.
-    </p>
     <section class="workspace">
       <div class="toolbar">
         <label class="inline-label"
@@ -35,21 +30,15 @@ import { errorText } from '../core/api';
             }
           </select></label
         >
-        <label class="inline-label"
-          >Набор весов<select [ngModel]="mode" (ngModelChange)="mode = $event; load()">
-            <option value="profile">Веса профиля</option>
-            <option value="equal">Равные веса</option>
-          </select></label
-        >
       </div>
       @if (loading()) {
-        <div class="empty" role="status">Пересчёт оценок…</div>
+        <div class="empty" role="status">Загрузка…</div>
       } @else if (error()) {
         <div class="error-state" role="alert">
           {{ error() }}<button class="button" (click)="load()">Повторить</button>
         </div>
       } @else if (!items().length) {
-        <div class="empty">Нет партий для сравнения. Сохраните полную проверку без нарушений.</div>
+        <div class="empty">Нет партий для сравнения.</div>
       } @else {
         <div class="ranking-list">
           @for (r of items(); track r.id; let n = $index) {
@@ -67,22 +56,8 @@ import { errorText } from '../core/api';
             >
           }
         </div>
-        <div class="comparison-weights">
-          <p class="eyebrow">Веса для всех партий в этом сравнении</p>
-          <div>
-            @for (i of items()[0].indicators; track i.rule.code) {
-              <span
-                >{{ i.rule.name }} <strong>{{ i.weight * 100 | number: '1.0-2' }} %</strong></span
-              >
-            }
-          </div>
-        </div>
       }
     </section>
-    <p class="hint archive-note">
-      Изменение набора весов пересчитывает рейтинг. Сохранённые проверки остаются с исходными
-      весами.
-    </p>
   `,
 })
 export class ComparisonPage {
@@ -93,7 +68,6 @@ export class ComparisonPage {
   readonly error = signal('');
   readonly loading = signal(true);
   fuel = 'ai95';
-  mode = 'profile';
   constructor() {
     this.api
       .rules()
@@ -108,7 +82,7 @@ export class ComparisonPage {
           this.items.set([]);
         }),
         switchMap(() =>
-          this.api.compare(this.fuel, this.mode).pipe(
+          this.api.compare(this.fuel, 'profile').pipe(
             catchError((e) => {
               this.error.set(errorText(e));
               return of([]);

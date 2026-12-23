@@ -17,6 +17,12 @@ async function token(request: APIRequestContext, admin = false) {
   expect(response.ok()).toBe(true);
   return { Authorization: `Bearer ${(await response.json()).token}` };
 }
+async function fillSample(page: Page, diesel = false) {
+  await page.getByLabel('Марка топлива', { exact: true }).selectOption(diesel ? 'diesel-winter' : 'ai95');
+  await page.getByLabel('Номер партии').fill(diesel ? 'D-206' : 'B-104');
+  const values = diesel ? { CN:55, FLASH:70, S:1.9, WATER:50, WEAR:300 } : sample().measurements;
+  for (const [key, value] of Object.entries(values)) await page.locator('#value-' + key).fill(String(value));
+}
 async function enter(page: Page, admin = false, path = '/assessment') {
   await page.goto(path);
   if (admin) {
@@ -85,7 +91,7 @@ test('форма считает на сервере и убирает устар
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await enter(page);
-  await page.getByRole('button', { name: /B-104/ }).click();
+  await fillSample(page);
   await page.getByRole('button', { name: 'Рассчитать оценку', exact: true }).click();
   const result = page.getByRole('region', { name: 'Предварительная оценка' });
   await expect(result.locator('.score-value')).toContainText('9,70');
@@ -96,7 +102,7 @@ test('форма считает на сервере и убирает устар
   await expect(result.locator('.score-value')).toContainText('7,90');
   await expect(result.getByText('Отклонение 2 мг/кг')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Сохранить проверку' })).toHaveCount(0);
-  await page.getByRole('button', { name: /D-206/ }).click();
+  await fillSample(page, true);
   await page.getByRole('button', { name: 'Рассчитать оценку', exact: true }).click();
   await expect(result.getByText('Недостаточно данных', { exact: true })).toBeVisible();
   await expect(result.locator('.score-value')).toContainText('—');
@@ -112,7 +118,7 @@ test('сохранение, XML/CSV, повторная проверка и ис
   const ids: number[] = [];
   try {
     await enter(page, true);
-    await page.getByRole('button', { name: /B-104/ }).click();
+    await fillSample(page);
     await page.getByLabel('Номер партии').fill(lot);
     await page.getByLabel('Поставщик', { exact: true }).fill('Лаборатория <&>');
     await page.getByRole('button', { name: 'Рассчитать оценку', exact: true }).click();
@@ -121,11 +127,9 @@ test('сохранение, XML/CSV, повторная проверка и ис
     ids.push(Number(page.url().split('/').pop()));
     await page.reload();
     await expect(page.locator('.score-value')).toContainText('9,70');
-    const xmlEvent = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Экспорт XML' }).click();
-    const xmlDownload = await xmlEvent;
-    expect(xmlDownload.suggestedFilename()).toBe(`fuel-check-${ids[0]}.xml`);
-    const xml = await readFile((await xmlDownload.path())!, 'utf8');
+    const xmlResponse = await request.get('/api/assessment/checks/' + ids[0] + '/export?format=xml', { headers });
+    expect(xmlResponse.ok()).toBe(true);
+    const xml = await xmlResponse.text();
     expect(xml).toContain('<Score>9.7</Score>');
     expect(xml).toContain('&lt;&amp;&gt;');
     const csvEvent = page.waitForEvent('download');
@@ -146,6 +150,11 @@ test('сохранение, XML/CSV, повторная проверка и ис
     await page.getByRole('link', { name: 'Архив партий', exact: true }).click();
     await page.getByLabel('Поиск партии').fill(lot);
     await expect(page.locator('tbody tr')).toHaveCount(2);
+    const archiveEvent = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Выгрузить CSV' }).click();
+    const archive = await archiveEvent;
+    expect(archive.suggestedFilename()).toBe('fuel-archive.csv');
+    expect(await readFile((await archive.path())!, 'utf8')).toContain(lot);
   } finally {
     for (const id of ids)
       expect((await request.delete(`/api/assessment/checks/${id}`, { headers })).status()).toBe(
@@ -154,13 +163,14 @@ test('сохранение, XML/CSV, повторная проверка и ис
   }
 });
 
-test('общие и равные веса меняют порядок B-104 и B-113', async ({ page }) => {
+test('сравнение по профилю и равные веса через API', async ({ page, request }) => {
   await enter(page, false, '/comparison');
   await expect(page.locator('.ranking-row').first()).toContainText('B-104');
   await expect(page.locator('.ranking-row').filter({ hasText: 'B-105' })).toHaveCount(0);
-  await page.getByLabel('Набор весов').selectOption('equal');
-  await expect(page.locator('.ranking-row').first()).toContainText('B-113');
-  await expect(page.locator('.ranking-row').first()).toContainText('9,750');
+  const headers = await token(request);
+  const equal = await request.get('/api/assessment/comparison?fuelCode=ai95&mode=equal', { headers });
+  expect(equal.ok()).toBe(true);
+  expect((await equal.json())[0].lotNumber).toBe('B-113');
   await page.getByLabel('Марка топлива', { exact: true }).selectOption('diesel-winter');
   await expect(page.locator('.ranking-row').first()).toContainText('D-205');
   await expect(page.locator('.ranking-row').filter({ hasText: 'D-206' })).toHaveCount(0);
@@ -172,7 +182,7 @@ test('расчёт и архив доступны на узком экране �
   await page.setViewportSize({ width: 390, height: 844 });
   await enter(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('button', { name: /B-104/ }).click();
+  await fillSample(page);
   await page.getByRole('button', { name: 'Рассчитать оценку', exact: true }).click();
   await expect(page.locator('.score-value')).toContainText('9,70');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -183,4 +193,28 @@ test('расчёт и архив доступны на узком экране �
   await page.getByRole('button', { name: 'Карточки', exact: true }).click();
   await expect(page.locator('.lot-card')).toHaveCount(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+
+test('скриншоты упрощённого интерфейса', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1080 });
+  await page.goto('/login');
+  await expect(page.getByRole('heading', { name: 'Вход' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/screenshots/01-login.png', fullPage: true });
+  await enter(page, true);
+  await expect(page.locator('#value-RON')).toBeVisible();
+  await page.screenshot({ path: 'test-results/screenshots/02-assessment.png', fullPage: true });
+  await fillSample(page);
+  await page.getByRole('button', { name: 'Рассчитать оценку' }).click();
+  await expect(page.locator('.score-value')).toContainText('9,70');
+  await page.screenshot({ path: 'test-results/screenshots/03-result.png', fullPage: true });
+  await page.goto('/lots');
+  await expect(page.locator('tbody tr')).toHaveCount(5);
+  await page.screenshot({ path: 'test-results/screenshots/04-archive.png', fullPage: true });
+  await page.getByRole('button', { name: 'Карточки', exact: true }).click();
+  await expect(page.locator('.lot-card')).toHaveCount(5);
+  await page.screenshot({ path: 'test-results/screenshots/05-cards.png', fullPage: true });
+  await page.goto('/comparison');
+  await expect(page.locator('.ranking-row').first()).toContainText('B-104');
+  await page.screenshot({ path: 'test-results/screenshots/06-comparison.png', fullPage: true });
 });
