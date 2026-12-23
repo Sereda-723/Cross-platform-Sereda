@@ -2,9 +2,9 @@
   font-family: 'Segoe UI', Arial, sans-serif;
   color: #151515;
   background: #f5f7fa;
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.5;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
   font-synthesis: none;
   --accent: #225bb5;
   --border: #dce3ed;
@@ -88,7 +88,7 @@ app-root {
 .menu,
 main,
 .site-footer {
-  width: min(1600px, 100%);
+  width: min(1280px, 100%);
   margin: 0 auto;
   padding-left: 32px;
   padding-right: 32px;
@@ -119,8 +119,8 @@ main,
   gap: 18px;
 }
 .account-name {
-  font-size: 17px;
-  font-weight: 650;
+  font-size: 18px;
+  font-weight: 700;
   color: var(--muted);
 }
 .menu {
@@ -131,7 +131,7 @@ main,
   position: relative;
   padding: 11px 0 13px;
   color: #34445b;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -157,8 +157,8 @@ main:focus {
   outline: none;
 }
 .site-footer {
-  padding-top: 20px;
-  padding-bottom: 24px;
+  padding-top: 14px;
+  padding-bottom: 18px;
   color: #34445b;
   font-size: 16px;
   font-weight: 600;
@@ -169,7 +169,7 @@ main:focus {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 .title-line {
   display: flex;
@@ -439,7 +439,7 @@ dl > div + div {
 }
 .form-panel {
   max-width: 800px;
-  padding: 36px;
+  padding: 26px;
 }
 .field {
   display: flex;
@@ -448,7 +448,7 @@ dl > div + div {
   margin-bottom: 20px;
 }
 .field label {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
 }
 .field label span {
@@ -717,419 +717,77 @@ app-not-found {
   display: block;
 }
 
-/* Passport assessment workspace */
-.hint {
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.55;
-}
-.plain-fieldset {
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-  border: 0;
-}
-.assessment-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 28px;
-  align-items: start;
-}
-.input-panel {
-  padding: 30px;
-}
-.section-heading {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0 0 24px;
-}
-.section-heading h2 {
-  font-size: 23px;
-}
-.lot-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 20px;
-  margin-bottom: 18px;
-}
-.full-span {
-  grid-column: 1 / -1;
-}
-.measurement-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 160px 85px;
-  gap: 20px;
-  align-items: center;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--border);
-}
-.measurement-heading {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--muted);
-  padding: 0 0 12px;
-}
-.measurement-grid label {
-  font-size: 17px;
-  font-weight: 650;
-}
-.measurement-grid small,
-.measurement-grid input {
-  width: 100%;
-  min-width: 0;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.limit-label {
-  color: var(--muted);
-  font-size: 17px;
-  font-variant-numeric: tabular-nums;
-}
-.input-panel > .hint {
-  margin-top: 14px;
-}
-.comment-field {
-  margin-top: 24px;
-  font-size: 16px;
-}
-.comment-field textarea {
-  min-height: 80px;
-}
-.calculated-panel {
-  margin-top: 28px;
-}
-.result-summary {
-  padding: 32px;
-  background: #fff;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 35px;
-  border-bottom: 1px solid var(--border);
-}
-.result-summary.has-violations {
-  background: #fff;
-}
-.score-value {
-  font-size: 62px;
-  font-weight: 750;
-  letter-spacing: -2px;
-  line-height: 1.2;
-  margin-bottom: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.score-value > span {
-  font-size: 23px;
-  letter-spacing: 0;
-  font-weight: 500;
-  color: var(--muted);
-}
-.badge.Incomplete { color: #555; }
-.row-note {
-  display: block;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-  margin-top: 4px;
-}
-.violation-row td {
-  background: #fff7f4;
-}
-.violation-row .row-note {
-  color: var(--danger);
-}
-.result-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 23px 30px;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.export-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.lot-comment {
-  padding: 25px 30px 0;
-  white-space: pre-wrap;
-}
-.delete-link {
-  border-color: transparent;
-  color: var(--danger);
-}
-.lot-link {
-  font-size: 20px;
-  font-weight: 750;
-  text-decoration: underline;
-  text-decoration-color: #abc3e8;
-  text-underline-offset: 4px;
-}
-.archive-score {
-  font-size: 24px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-}
-.lot-card:hover {
-  border-color: #225bb5;
-}
-.lot-card .badge {
-  margin: 20px 0 12px;
-}
-.inline-label {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font-size: 16px;
-}
-.ranking-list {
-  padding: 10px 30px;
-}
-.ranking-row {
-  display: grid;
-  grid-template-columns: 40px minmax(150px, 1fr) minmax(80px, 2fr) 150px;
-  gap: 22px;
-  align-items: center;
-  padding: 26px 0;
-  border-bottom: 1px solid var(--border);
-}
-.ranking-row:last-child {
-  border-bottom: 0;
-}
-.ranking-row:hover strong {
-  color: var(--accent);
-}
-.rank-number {
-  color: #34445b;
-  font-size: 23px;
-  font-weight: 650;
-}
-.ranking-track {
-  background: #e6edf8;
-  height: 12px;
-  border-radius: 2px;
-  overflow: hidden;
-}
-.ranking-track span {
-  display: block;
-  height: 100%;
-  background: #225bb5;
-}
-.ranking-row:first-child .ranking-track span {
-  background: var(--accent);
-}
-.ranking-score {
-  font-size: 29px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.ranking-score small {
-  font-size: 14px;
-  color: var(--muted);
-  font-weight: 500;
-}
-.site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 15px;
-}
-.secondary-menu {
-  display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-.secondary-menu a:hover,
-.secondary-menu a.active {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-app-assessment,
-app-assessment-result,
-app-lots,
-app-lot,
-app-comparison {
-  display: block;
-}
-@media (min-width: 1600px) {
-  .assessment-layout {
-    grid-template-columns: minmax(0, 1fr) 350px;
-    gap: 35px;
-  }
-}
-@media (max-width: 1050px) {
-  .assessment-layout {
-    grid-template-columns: minmax(0, 1fr) 275px;
-    gap: 20px;
-  }
-  .input-panel {
-    padding: 24px;
-  }
-  .measurement-grid {
-    grid-template-columns: minmax(0, 1fr) 130px 60px;
-    gap: 12px;
-  }
-  .help-panel {
-    padding: 22px;
-  }
-  .help-panel h2 {
-    font-size: 25px;
-  }
-  .formula {
-    font-size: 18px;
-  }
-}
+/* Assessment, archive and comparison */
+.hint { color: var(--muted); font-size: 16px; font-weight: 500; }
+.plain-fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
+.assessment-layout { display: block; }
+.input-panel { padding: 20px 24px; }
+.section-heading { margin: 0 0 12px; }
+.section-heading h2 { font-size: 25px; }
+.lot-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; margin-bottom: 8px; }
+.lot-fields .field { margin-bottom: 12px; font-weight: 700; }
+.measurement-grid { display: grid; grid-template-columns: minmax(0, 1fr) 180px 110px; gap: 14px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.measurement-heading { font-size: 17px; font-weight: 700; padding: 0 0 8px; }
+.measurement-grid label { font-size: 19px; font-weight: 700; }
+.measurement-grid small { display: inline; font-size: 15px; color: var(--muted); font-weight: 500; margin-left: 8px; }
+.measurement-grid input { width: 100%; min-width: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.limit-label { font-size: 18px; font-variant-numeric: tabular-nums; }
+.comment-field { margin-top: 12px; margin-bottom: 12px; font-weight: 700; }
+.comment-field textarea { min-height: 62px; }
+.calculated-panel { margin-top: 20px; }
+.result-summary { padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border); }
+.score-value { font-size: 42px; font-weight: 750; line-height: 1.2; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.score-value > span { font-size: 22px; font-weight: 600; }
+.row-note { display: block; font-size: 15px; color: var(--muted); font-weight: 500; margin-top: 3px; }
+.violation-row .row-note { color: var(--danger); }
+.result-actions { display: flex; align-items: center; justify-content: flex-end; padding: 14px 24px; gap: 12px; flex-wrap: wrap; }
+.export-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.lot-comment { padding: 16px 24px 0; white-space: pre-wrap; }
+.delete-link { border-color: transparent; color: var(--danger); }
+.lot-link { font-size: 19px; font-weight: 750; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.archive-score { font-size: 21px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.lot-card:hover { border-color: var(--accent); }
+.lot-card .badge { display: block; margin: 10px 0; }
+.view-switch .selected { background: #e4edfc; color: var(--accent); border-color: #a8c3ef; }
+.inline-label { display: flex; gap: 10px; align-items: center; font-size: 18px; }
+.ranking-list { padding: 0 24px; }
+.ranking-row { display: grid; grid-template-columns: 40px minmax(120px, 1fr) minmax(70px, 1fr) 150px; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.ranking-row:last-child { border-bottom: 0; }
+.ranking-row:hover strong { color: var(--accent); }
+.rank-number { font-size: 21px; }
+.ranking-track { background: #e5edf8; height: 10px; border-radius: 2px; overflow: hidden; }
+.ranking-track span { display: block; height: 100%; background: var(--accent); }
+.ranking-score { font-size: 24px; text-align: right; font-variant-numeric: tabular-nums; }
+.ranking-score small { font-size: 15px; color: var(--muted); }
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.secondary-menu { display: flex; gap: 24px; flex-wrap: wrap; }
+.secondary-menu a:hover, .secondary-menu a.active { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+app-assessment, app-assessment-result, app-lots, app-lot, app-comparison { display: block; }
 @media (max-width: 800px) {
-  .assessment-layout {
-    grid-template-columns: 1fr;
-  }
-  .assessment-aside {
-    grid-template-columns: 1fr 1fr;
-    gap: 25px;
-  }
-  .result-summary {
-    align-items: flex-start;
-    padding: 25px;
-    gap: 25px;
-  }
-  .result-explanation {
-    max-width: 300px;
-  }
-  .ranking-row {
-    grid-template-columns: 30px minmax(0, 1fr) 130px;
-    gap: 12px;
-  }
-  .ranking-track {
-    display: none;
-  }
+  .lot-fields { grid-template-columns: 1fr 1fr; }
+  .lot-fields > :last-child { grid-column: 1 / -1; }
+  .measurement-grid { grid-template-columns: minmax(0, 1fr) 130px 65px; gap: 10px; }
+  .ranking-row { grid-template-columns: 25px minmax(0, 1fr) 115px; gap: 10px; }
+  .ranking-track { display: none; }
 }
 @media (max-width: 540px) {
-  .input-panel {
-    padding: 20px 16px;
-  }
-  .lot-fields {
-    grid-template-columns: 1fr;
-  }
-  .measurement-grid {
-    grid-template-columns: minmax(0, 1fr) 106px 48px;
-    gap: 8px;
-  }
-  .measurement-grid label {
-    font-size: 14px;
-  }
-  .measurement-grid small {
-    font-size: 12px;
-  }
-  .measurement-grid input {
-    padding: 9px 7px;
-    font-size: 15px;
-  }
-  .measurement-grid input::placeholder {
-    font-size: 12px;
-  }
-  .limit-label {
-    font-size: 14px;
-  }
-  .measurement-heading {
-    font-size: 11px;
-  }
-  .section-heading {
-    gap: 10px;
-  }
-  .section-heading h2 {
-    font-size: 21px;
-  }
-  .step-index {
-    flex-shrink: 0;
-  }
-  .assessment-aside {
-    grid-template-columns: 1fr;
-  }
-  .help-panel h2 br {
-    display: none;
-  }
-  .result-summary {
-    display: block;
-    padding: 22px;
-  }
-  .result-explanation {
-    max-width: none;
-    margin-top: 20px;
-  }
-  .score-value {
-    font-size: 52px;
-  }
-  .result-actions {
-    padding: 20px;
-  }
-  .result-actions .button {
-    width: 100%;
-  }
-  .ranking-list {
-    padding: 0 16px;
-  }
-  .ranking-row {
-    grid-template-columns: 20px minmax(0, 1fr) 100px;
-    gap: 10px;
-  }
-  .ranking-score {
-    font-size: 24px;
-  }
-  .ranking-score small {
-    display: block;
-  }
-  .comparison-weights {
-    padding: 20px 16px;
-  }
-  .comparison-weights > div {
-    grid-template-columns: 1fr 1fr;
-  }
-  .inline-label {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 5px;
-    width: 100%;
-  }
-  .toolbar .inline-label select {
-    width: 100%;
-    max-width: 100%;
-  }
-  .secondary-menu {
-    gap: 10px 22px;
-  }
-  .export-actions {
-    width: 100%;
-  }
-  .export-actions .button {
-    flex: 1;
-    font-size: 15px;
-  }
+  .input-panel { padding: 16px; }
+  .lot-fields { grid-template-columns: 1fr; }
+  .measurement-grid { grid-template-columns: minmax(0, 1fr) 100px 48px; gap: 8px; }
+  .measurement-grid label { font-size: 15px; }
+  .measurement-grid small { display: block; margin-left: 0; font-size: 13px; }
+  .measurement-grid input { padding: 8px 6px; font-size: 15px; }
+  .measurement-grid input::placeholder { font-size: 12px; }
+  .measurement-heading, .limit-label { font-size: 13px; }
+  .section-heading h2 { font-size: 22px; }
+  .result-summary { padding: 16px; }
+  .score-value { font-size: 36px; }
+  .result-actions { padding: 16px; }
+  .ranking-list { padding: 0 16px; }
+  .ranking-score { font-size: 22px; }
+  .inline-label { flex-direction: column; align-items: stretch; width: 100%; gap: 5px; }
+  .toolbar .inline-label select { width: 100%; max-width: 100%; }
+  .secondary-menu { gap: 10px 22px; }
+  .export-actions { width: 100%; }
+  .export-actions .button { flex: 1; font-size: 15px; }
 }
-
-/* Compact white-and-blue assessment UI */
-h1 { color: #151515; }
-.assessment-layout { display: block; max-width: 1120px; }
-.input-panel { padding: 20px 24px; }
-.lot-fields { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 16px; margin-bottom: 8px; }
-.lot-fields .full-span { grid-column: auto; }
-.lot-fields .field { margin-bottom: 12px; font-weight: 700; }
-.section-heading { margin-bottom: 12px; }
-.measurement-grid { grid-template-columns: minmax(0,1fr) 180px 110px; gap: 14px; padding: 6px 0; }
-.measurement-heading { font-size: 16px; }
-.measurement-grid label { font-size: 18px; font-weight: 700; }
-.measurement-grid small { display: inline; margin-left: 8px; }
-.comment-field { margin-top: 12px; margin-bottom: 12px; }
-.comment-field textarea { min-height: 62px; }
-.calculated-panel { max-width: 1120px; margin-top: 20px; }
-.result-summary { padding: 18px 24px; background: white; }
-.score-value { font-size: 42px; margin-bottom: 4px; }
-.violation-row td { background: white; }
-.result-actions { padding: 14px 24px; justify-content: flex-end; }
-.view-switch .selected { color: var(--accent); background: #e4edfc; border-color: #a8c3ef; }
-.ranking-row { padding: 16px 0; }
-@media(max-width:800px){.lot-fields{grid-template-columns:1fr 1fr}.lot-fields .full-span{grid-column:1/-1}.measurement-grid{grid-template-columns:minmax(0,1fr) 130px 65px;gap:10px}}
-@media(max-width:540px){.input-panel{padding:16px}.lot-fields{grid-template-columns:1fr}.measurement-grid{grid-template-columns:minmax(0,1fr) 100px 48px;gap:8px}.measurement-grid label{font-size:15px}.measurement-grid small{display:block;margin-left:0;font-size:12px}.measurement-heading{font-size:12px}.result-summary{padding:16px}.score-value{font-size:36px}}

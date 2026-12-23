@@ -137,7 +137,7 @@ import { errorText } from '../core/api';
                       class="button compact"
                       [routerLink]="['/lots', r.id]"
                       [attr.aria-label]="'Открыть партию ' + r.lotNumber"
-                      >Открыть →</a
+                      >Открыть</a
                     >
                   </td>
                 </tr>

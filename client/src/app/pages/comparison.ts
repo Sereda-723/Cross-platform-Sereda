@@ -51,7 +51,7 @@ import { errorText } from '../core/api';
                 <span [style.width.%]="r.score! * 10"></span>
               </div>
               <strong class="ranking-score"
-                >{{ r.score | number: '1.3-3' }}<small> / 10 →</small></strong
+                >{{ r.score | number: '1.3-3' }}<small> / 10</small></strong
               ></a
             >
           }
