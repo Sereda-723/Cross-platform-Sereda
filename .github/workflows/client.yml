@@ -1,9 +1,9 @@
 name: Verify Angular client
 on:
   push:
-    branches: [feature/lab2-angular-client]
+    branches: [main, 'feature/**']
   pull_request:
-    paths: ['client/**', 'tests/**', 'Controllers/**', 'Contracts/**', 'Program.cs', 'FuelQualitySereda.csproj', 'appsettings*.json', '.github/workflows/client.yml']
+    paths: ['client/**', 'tests/**', 'Controllers/**', 'Contracts/**', 'Services/**', 'Data/**', 'Models/**', 'Migrations/**', 'Program.cs', 'FuelQualitySereda.csproj', 'appsettings*.json', '.github/workflows/client.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,6 +33,8 @@ jobs:
         working-directory: client
       - name: Build test server
         run: dotnet build tests/Host/FuelQuality.TestHost.csproj --nologo
+      - name: Verify assessment calculations and persistence
+        run: dotnet test tests/Assessment/FuelQuality.AssessmentTests.csproj --nologo
       - run: npm test
         working-directory: client
       - name: Verify published server with SQL Server LocalDB
@@ -42,6 +44,11 @@ jobs:
           dotnet publish FuelQualitySereda.csproj -c Release -p:UseAppHost=false -o artifacts/publish
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/verify_release.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interface-screenshots
+          path: client/test-results/screenshots
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

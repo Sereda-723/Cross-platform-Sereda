@@ -31,8 +31,28 @@ const entityRoutes: Routes = (Object.keys(resourcePaths) as Resource[]).flatMap(
   ];
 });
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'checks' },
+  { path: '', pathMatch: 'full', redirectTo: 'assessment' },
   { path: 'login', loadComponent: () => import('./pages/login').then((m) => m.Login) },
+  {
+    path: 'assessment',
+    loadComponent: () => import('./pages/assessment').then((m) => m.AssessmentPage),
+    canActivate: [signedIn],
+  },
+  {
+    path: 'lots',
+    loadComponent: () => import('./pages/lots').then((m) => m.LotsPage),
+    canActivate: [signedIn],
+  },
+  {
+    path: 'lots/:id',
+    loadComponent: () => import('./pages/lot').then((m) => m.LotPage),
+    canActivate: [signedIn],
+  },
+  {
+    path: 'comparison',
+    loadComponent: () => import('./pages/comparison').then((m) => m.ComparisonPage),
+    canActivate: [signedIn],
+  },
   {
     path: 'reports',
     loadComponent: () => import('./pages/reports').then((m) => m.Reports),

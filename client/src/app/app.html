@@ -1,7 +1,10 @@
 <a class="skip-link" href="#content">К содержимому</a>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" [routerLink]="auth.session() ? '/checks' : '/login'" aria-label="Контроль топлива, главная"
+    <a
+      class="brand"
+      [routerLink]="auth.session() ? '/assessment' : '/login'"
+      aria-label="Контроль топлива, главная"
       ><img src="/logo.svg" width="44" height="44" alt="" /><span>Контроль топлива</span></a
     >
     <div class="account">
@@ -15,13 +18,24 @@
     </div>
   </div>
   @if (auth.session()) {
-  <nav class="menu" aria-label="Основное меню">
-    <a routerLink="/checks" routerLinkActive="active" ariaCurrentWhenActive="page">Проверки</a>
-    <a routerLink="/fuel" routerLinkActive="active" ariaCurrentWhenActive="page">Топливо</a>
-    <a routerLink="/stations" routerLinkActive="active" ariaCurrentWhenActive="page">АЗС</a>
-    <a routerLink="/reports" routerLinkActive="active" ariaCurrentWhenActive="page">Отчёты</a>
-  </nav>
+    <nav class="menu" aria-label="Основное меню">
+      <a routerLink="/assessment" routerLinkActive="active" ariaCurrentWhenActive="page">Расчёт</a>
+      <a routerLink="/lots" routerLinkActive="active" ariaCurrentWhenActive="page">Архив партий</a>
+      <a routerLink="/comparison" routerLinkActive="active" ariaCurrentWhenActive="page"
+        >Сравнение</a
+      >
+    </nav>
   }
 </header>
 <main id="content" tabindex="-1"><router-outlet /></main>
-<footer class="site-footer">Учёт качества топлива</footer>
+<footer class="site-footer">
+  <span>Контроль качества топлива</span>
+  @if (auth.session()) {
+    <nav class="secondary-menu" aria-label="Справочники и учёт">
+      <a routerLink="/checks" routerLinkActive="active">Проверки</a>
+      <a routerLink="/fuel" routerLinkActive="active">Топливо</a>
+      <a routerLink="/stations" routerLinkActive="active">АЗС</a>
+      <a routerLink="/reports" routerLinkActive="active">Отчёты</a>
+    </nav>
+  }
+</footer>
