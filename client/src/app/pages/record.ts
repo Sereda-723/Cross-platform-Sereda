@@ -157,7 +157,7 @@ export class RecordPage {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.saving.set(false);
-        void this.router.navigate([this.basePath]);
+        void this.router.navigate([this.basePath], { queryParamsHandling: 'preserve' });
       },
       error: (error) => {
         this.saving.set(false);

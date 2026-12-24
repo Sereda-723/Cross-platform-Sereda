@@ -12,6 +12,7 @@ export class DataView {
   readonly columns = input<Column[]>([]);
   readonly view = input<'table' | 'cards'>('table');
   readonly basePath = input('');
+  readonly preserveQuery = input(false);
   readonly canEdit = input(false);
   readonly sort = input('id');
   readonly direction = input<'asc' | 'desc'>('desc');

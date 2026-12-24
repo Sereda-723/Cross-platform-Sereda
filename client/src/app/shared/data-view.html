@@ -44,6 +44,7 @@
                   <a
                     class="icon-button"
                     [routerLink]="[basePath(), row.id]"
+                    [queryParamsHandling]="preserveQuery() ? 'preserve' : 'replace'"
                     [attr.aria-label]="'Открыть запись ' + row.id"
                     title="Открыть"
                     ><app-icon name="open"
@@ -52,6 +53,7 @@
                     <a
                       class="icon-button"
                       [routerLink]="[basePath(), row.id, 'edit']"
+                      [queryParamsHandling]="preserveQuery() ? 'preserve' : 'replace'"
                       [attr.aria-label]="'Изменить запись ' + row.id"
                       title="Изменить"
                       ><app-icon name="edit"
@@ -85,6 +87,7 @@
               <a
                 class="icon-button"
                 [routerLink]="[basePath(), row.id]"
+                [queryParamsHandling]="preserveQuery() ? 'preserve' : 'replace'"
                 [attr.aria-label]="'Открыть запись ' + row.id"
                 title="Открыть"
                 ><app-icon name="open"
@@ -93,6 +96,7 @@
                 <a
                   class="icon-button"
                   [routerLink]="[basePath(), row.id, 'edit']"
+                  [queryParamsHandling]="preserveQuery() ? 'preserve' : 'replace'"
                   [attr.aria-label]="'Изменить запись ' + row.id"
                   title="Изменить"
                   ><app-icon name="edit"

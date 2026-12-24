@@ -4,7 +4,7 @@
     <span class="count">{{ filtered().length }}</span>
   </div>
   @if (auth.isAdmin()) {
-    <a class="button primary" [routerLink]="[basePath(), 'new']"
+    <a class="button primary" [routerLink]="[basePath(), 'new']" queryParamsHandling="preserve"
       ><app-icon name="plus" />Добавить</a
     >
   }
@@ -117,6 +117,7 @@
       [columns]="catalog().columns"
       [view]="view()"
       [basePath]="basePath()"
+      [preserveQuery]="true"
       [canEdit]="auth.isAdmin()"
       [sort]="sort()"
       [direction]="direction()"

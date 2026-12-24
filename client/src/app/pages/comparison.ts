@@ -1,9 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, of, startWith, Subject, switchMap, tap } from 'rxjs';
+import { catchError, of, Subject, switchMap, tap } from 'rxjs';
 import { Assessment, AssessmentApi, FuelRule } from '../core/assessment';
 import { errorText } from '../core/api';
 
@@ -23,7 +23,7 @@ import { errorText } from '../core/api';
           >Марка топлива<select
             aria-label="Марка топлива"
             [ngModel]="fuel"
-            (ngModelChange)="fuel = $event; load()"
+            (ngModelChange)="changeFuel($event)"
           >
             @for (r of rules(); track r.code) {
               <option [value]="r.code">{{ r.name }}</option>
@@ -62,6 +62,8 @@ import { errorText } from '../core/api';
 })
 export class ComparisonPage {
   private readonly api = inject(AssessmentApi);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly refresh = new Subject<void>();
   readonly rules = signal<FuelRule[]>([]);
   readonly items = signal<Assessment[]>([]);
@@ -75,7 +77,6 @@ export class ComparisonPage {
       .subscribe({ next: (r) => this.rules.set(r), error: (e) => this.error.set(errorText(e)) });
     this.refresh
       .pipe(
-        startWith(undefined),
         tap(() => {
           this.loading.set(true);
           this.error.set('');
@@ -95,6 +96,18 @@ export class ComparisonPage {
         this.items.set(r);
         this.loading.set(false);
       });
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      this.fuel = params.get('fuel') === 'diesel-winter' ? 'diesel-winter' : 'ai95';
+      this.load();
+    });
+  }
+  changeFuel(fuel: string) {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { fuel },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
   load() {
     this.refresh.next();

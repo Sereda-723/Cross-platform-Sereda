@@ -1,7 +1,7 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Assessment, AssessmentApi, assessmentLabels } from '../core/assessment';
 import { errorText } from '../core/api';
@@ -24,9 +24,9 @@ import { errorText } from '../core/api';
             type="search"
             placeholder="Номер партии или поставщик"
             [ngModel]="search()"
-            (ngModelChange)="search.set($event)"
+            (ngModelChange)="query('q', $event)"
         /></label>
-        <select aria-label="Марка топлива" [ngModel]="fuel()" (ngModelChange)="fuel.set($event)">
+        <select aria-label="Марка топлива" [ngModel]="fuel()" (ngModelChange)="query('fuel', $event)">
           <option value="">Все марки</option>
           <option value="ai95">АИ-95-К5</option>
           <option value="diesel-winter">ДТ-З-К5</option>
@@ -34,7 +34,7 @@ import { errorText } from '../core/api';
         <select
           aria-label="Статус партии"
           [ngModel]="status()"
-          (ngModelChange)="status.set($event)"
+          (ngModelChange)="query('status', $event)"
         >
           <option value="">Все результаты</option>
           <option value="Passed">В пределах допуска</option>
@@ -44,7 +44,7 @@ import { errorText } from '../core/api';
         <select
           aria-label="Сортировка партий"
           [ngModel]="sort()"
-          (ngModelChange)="sort.set($event)"
+          (ngModelChange)="query('sort', $event)"
         >
           <option value="date">Сначала новые</option>
           <option value="score">По оценке</option>
@@ -55,14 +55,14 @@ import { errorText } from '../core/api';
             class="button compact"
             [class.selected]="view() === 'table'"
             [attr.aria-pressed]="view() === 'table'"
-            (click)="view.set('table')"
+            (click)="query('view', 'table')"
           >
             Таблица</button
           ><button
             class="button compact"
             [class.selected]="view() === 'cards'"
             [attr.aria-pressed]="view() === 'cards'"
-            (click)="view.set('cards')"
+            (click)="query('view', 'cards')"
           >
             Карточки
           </button>
@@ -81,7 +81,7 @@ import { errorText } from '../core/api';
           @for (r of filtered(); track r.id) {
             <a
               class="record-card lot-card"
-              [routerLink]="['/lots', r.id]"
+              [routerLink]="['/lots', r.id]" queryParamsHandling="preserve"
               [attr.aria-label]="'Партия ' + r.lotNumber"
             >
               <div class="card-top">
@@ -117,7 +117,7 @@ import { errorText } from '../core/api';
               @for (r of filtered(); track r.id) {
                 <tr>
                   <td>
-                    <a class="lot-link" [routerLink]="['/lots', r.id]">{{ r.lotNumber }}</a><small
+                    <a class="lot-link" [routerLink]="['/lots', r.id]" queryParamsHandling="preserve">{{ r.lotNumber }}</a><small
                       class="row-note"
                       >Проверка № {{ r.id }}</small
                     >
@@ -135,7 +135,7 @@ import { errorText } from '../core/api';
                   <td>
                     <a
                       class="button compact"
-                      [routerLink]="['/lots', r.id]"
+                      [routerLink]="['/lots', r.id]" queryParamsHandling="preserve"
                       [attr.aria-label]="'Открыть партию ' + r.lotNumber"
                       >Открыть</a
                     >
@@ -152,6 +152,8 @@ import { errorText } from '../core/api';
 export class LotsPage {
   private readonly api = inject(AssessmentApi);
   private readonly destroy = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   readonly labels = assessmentLabels;
   readonly items = signal<Assessment[]>([]);
   readonly loading = signal(true);
@@ -193,7 +195,22 @@ export class LotsPage {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      this.search.set(params.get('q') ?? '');
+      this.fuel.set(params.get('fuel') ?? '');
+      this.status.set(params.get('status') ?? '');
+      this.sort.set(params.get('sort') ?? 'date');
+      this.view.set(params.get('view') === 'cards' ? 'cards' : 'table');
+    });
     this.load();
+  }
+  query(key: string, value: string) {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { [key]: value || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
   load() {
     this.loading.set(true);

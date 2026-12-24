@@ -12,7 +12,7 @@ import { AssessmentResult } from '../shared/assessment-result';
   selector: 'app-lot',
   imports: [RouterLink, DatePipe, AssessmentResult],
   template: `
-    <a class="back-link" routerLink="/lots">← Архив партий</a>
+    <a class="back-link" routerLink="/lots" queryParamsHandling="preserve">← Архив партий</a>
     @if (loading()) {
       <div class="empty" role="status">Загрузка проверки…</div>
     }
@@ -136,7 +136,7 @@ export class LotPage {
         next: () => {
           this.busy.set(false);
           this.dialog().nativeElement.close();
-          void this.router.navigate(['/lots']);
+          void this.router.navigate(['/lots'], { queryParamsHandling: 'preserve' });
         },
         error: (e) => {
           this.busy.set(false);

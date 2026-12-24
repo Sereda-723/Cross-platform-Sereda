@@ -1,8 +1,8 @@
-<a class="back-link" [routerLink]="basePath"><app-icon name="arrow" />{{ catalog().title }}</a>
+<a class="back-link" [routerLink]="basePath" queryParamsHandling="preserve"><app-icon name="arrow" />{{ catalog().title }}</a>
 <div class="page-heading">
   <h1>{{ heading }}</h1>
   @if (mode() === 'view' && auth.isAdmin() && !loading() && !error()) {
-    <a class="button primary" [routerLink]="[basePath, id(), 'edit']"
+    <a class="button primary" [routerLink]="[basePath, id(), 'edit']" queryParamsHandling="preserve"
       ><app-icon name="edit" />Изменить</a
     >
   }
@@ -88,7 +88,7 @@
             </div>
           }
           <div class="form-actions">
-            <a class="button" [routerLink]="basePath">Отмена</a
+            <a class="button" [routerLink]="basePath" queryParamsHandling="preserve">Отмена</a
             ><button type="submit" class="button primary" [disabled]="saving()">
               {{ saving() ? 'Сохранение…' : 'Сохранить' }}
             </button>
